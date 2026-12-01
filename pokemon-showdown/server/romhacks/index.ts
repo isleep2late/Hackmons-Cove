@@ -891,6 +891,98 @@ function importAllowed(): boolean {
 	return true;
 }
 
+const overlayHits = new Map<string, number[]>();
+
+function overlayAllowed(key: string, max: number, windowMillis: number): boolean {
+	const now = Date.now();
+	const times = (overlayHits.get(key) || []).filter(time => now - time < windowMillis);
+	if (times.length >= max) {
+		overlayHits.set(key, times);
+		return false;
+	}
+	if (!overlayHits.has(key) && overlayHits.size >= MAX_TRACKED_ADDRESSES) {
+		for (const [other, stamps] of overlayHits) {
+			if (!stamps.length || now - stamps[stamps.length - 1] >= UPLOAD_WINDOW_MILLIS) overlayHits.delete(other);
+		}
+		if (overlayHits.size >= MAX_TRACKED_ADDRESSES) return false;
+	}
+	times.push(now);
+	overlayHits.delete(key);
+	overlayHits.set(key, times);
+	return true;
+}
+
+interface OverlayRoutes {
+	handle(req: http.IncomingMessage, res: http.ServerResponse, context: AnyObject): boolean;
+}
+
+let overlayRoutes: OverlayRoutes | null | undefined;
+let overlayLogged = false;
+
+function overlayProblem(e: unknown) {
+	if (overlayLogged) return;
+	overlayLogged = true;
+	console.error(`Beta overlay routes failed: ${(e as Error)?.stack || e}`);
+}
+
+function loadOverlayRoutes(): OverlayRoutes | null {
+	if (overlayRoutes !== undefined) return overlayRoutes;
+	overlayRoutes = null;
+	const dir = process.env.PHNN_BETA_CONTENT;
+	if (!dir) return null;
+	const file = path.join(dir, 'server', 'romhacks-routes.js');
+	try {
+		if (!fs.existsSync(file)) return null;
+		const loaded = require(file);
+		if (typeof loaded?.handle === 'function') overlayRoutes = loaded;
+	} catch (e) {
+		overlayProblem(e);
+	}
+	return overlayRoutes || null;
+}
+
+function sendBytes(res: http.ServerResponse, status: number, body: Buffer, headers: { [name: string]: string }) {
+	res.writeHead(status, {
+		'Access-Control-Allow-Origin': '*',
+		'Cache-Control': 'no-store',
+		...headers,
+		'Content-Length': String(body.length),
+	});
+	res.end(body);
+}
+
+const overlayContext = {
+	HACK_VERSION,
+	storeDir: STORE_DIR,
+	distDir: path.resolve(__dirname, '../..'),
+	hackPath,
+	fullPath,
+	spriteDir: (sha256: string) => path.join(STORE_DIR, sha256),
+	hackExists,
+	storedHack,
+	touchHack,
+	addressKey,
+	allow: overlayAllowed,
+	send,
+	sendBytes,
+	dex: (sha256: string) => Dex.mod(`romhack${sha256}`),
+};
+
+function overlayRoute(req: http.IncomingMessage, res: http.ServerResponse): boolean {
+	const routes = loadOverlayRoutes();
+	if (!routes) return false;
+	try {
+		return routes.handle(req, res, overlayContext) === true;
+	} catch (e) {
+		overlayProblem(e);
+		if (!res.headersSent) {
+			req.resume();
+			send(res, 500, JSON.stringify({ error: 'Something went wrong.' }));
+		}
+		return true;
+	}
+}
+
 export function handleRequest(req: http.IncomingMessage, res: http.ServerResponse): boolean {
 	const url = (req.url || '').split('?')[0];
 	if (!url.startsWith('/romhacks/')) return false;
@@ -1014,6 +1106,7 @@ export function handleRequest(req: http.IncomingMessage, res: http.ServerRespons
 		req.pipe(file);
 		return true;
 	}
+	if (overlayRoute(req, res)) return true;
 	req.resume();
 	send(res, 404, JSON.stringify({ error: 'Not found.' }));
 	return true;

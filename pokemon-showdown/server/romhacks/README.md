@@ -316,6 +316,20 @@ The type chart is stored as the cells that differ from the parent generation's c
 - **Base ROMs are private**. They live in `config/romhack-bases`, are never served and are never written anywhere
   else. Only data derived from a patched ROM is published.
 
+## Beta overlay routes
+
+When the environment variable `PHNN_BETA_CONTENT` names a folder that contains `server/romhacks-routes.js`, that
+file is loaded once, on the first `/romhacks/` request that no route above answers. Its `handle(req, res, context)`
+may answer such a request and return `true`; otherwise the usual 404 follows. Without the variable or the file
+nothing is loaded and every other path keeps answering 404.
+
+`context` gives the file what it needs from this folder: `HACK_VERSION`, `storeDir`, `distDir`, `hackPath`,
+`fullPath`, `spriteDir`, `hackExists`, `storedHack` (the stored hack at the current `HACK_VERSION`, or `null`),
+`touchHack`, `addressKey` (the per-address key uploads use), `allow(key, max, windowMillis)` (a per-key limit
+over a sliding window), `send`, `sendBytes` and `dex(id)` (the hack's dex). An error while loading the file is
+logged once and the request gets the usual 404; an error thrown by `handle` is logged once and answered with status
+500. Neither stops the server. The file has to handle errors in its own callbacks.
+
 ## Upload limits and safety
 
 All of these are constants at the top of `index.ts`, except the dex cache bound, which is in `sim/dex.ts`.
