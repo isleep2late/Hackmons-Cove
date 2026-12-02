@@ -692,6 +692,12 @@ class RomHackUpload extends preact.Component<{
 		this.baseId = '';
 		this.finish(RomHacks.activate((ev.currentTarget as HTMLSelectElement).value));
 	};
+	handleAction = (ev: Event) => {
+		const button = ev.currentTarget as HTMLButtonElement;
+		ev.preventDefault();
+		ev.stopPropagation();
+		RomHacks.runExtraAction(Number(button.value), button);
+	};
 	override render() {
 		RomHacks.load();
 		RomHacks.syncTeam(this.props.teamKey, () => {
@@ -702,6 +708,7 @@ class RomHackUpload extends preact.Component<{
 		const list = RomHacks.list();
 		const approximated = hack ? hack.approximated.abilities.length + hack.approximated.items.length : 0;
 		const mechanicsHTML = hack ? RomHacks.mechanicsHTML(hack) : '';
+		const extraActions = RomHacks.extraActions();
 		if (hack && !RomHacks.checked[hack.sha256]) {
 			void RomHacks.revalidate(hack.sha256).then(changed => {
 				if (!changed) return;
@@ -765,6 +772,16 @@ class RomHackUpload extends preact.Component<{
 				{hack.notes.join(' ')} {}
 				{hack.approximated.moves.length} new moves deal plain damage and {approximated} new abilities/items have no effect yet.
 			</small></p>}
+			{hack && extraActions.length > 0 && <p class="romhack-actions">
+				{extraActions.map((action, index) => <>
+					<button
+						type="button" class="button" name="romhackaction" value={index} title={action.title}
+						onClick={this.handleAction}
+					>
+						{action.label}
+					</button> {}
+				</>)}
+			</p>}
 			{mechanicsHTML && <div
 				class="romhack-mechanics" style="font-size:8pt;margin:4px 0" dangerouslySetInnerHTML={{ __html: mechanicsHTML }}
 			/>}

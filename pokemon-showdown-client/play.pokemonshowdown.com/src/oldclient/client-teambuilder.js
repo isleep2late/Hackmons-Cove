@@ -2045,6 +2045,14 @@
 				var approximated = hack.approximated.moves.length + hack.approximated.abilities.length + hack.approximated.items.length;
 				if (approximated) buf += ' ' + hack.approximated.moves.length + ' new moves deal plain damage and ' + (hack.approximated.abilities.length + hack.approximated.items.length) + ' new abilities/items have no effect yet.';
 				buf += '</small></p>';
+				var extraActions = RomHacks.extraActions();
+				if (extraActions.length) {
+					buf += '<p class="romhack-actions">';
+					for (var a = 0; a < extraActions.length; a++) {
+						buf += '<button type="button" name="romHackAction" value="' + a + '" class="button"' + (extraActions[a].title ? ' title="' + BattleLog.escapeHTML(extraActions[a].title) + '"' : '') + '>' + BattleLog.escapeHTML(extraActions[a].label) + '</button> ';
+					}
+					buf += '</p>';
+				}
 				var mechanicsHTML = RomHacks.mechanicsHTML(hack);
 				if (mechanicsHTML) buf += '<div class="romhack-mechanics" style="font-size:8pt;margin:4px 0 8px">' + mechanicsHTML + '</div>';
 				if (!RomHacks.checked[hack.sha256]) {
@@ -2057,6 +2065,9 @@
 			}
 			buf += '</li>';
 			return buf;
+		},
+		romHackAction: function (value, button) {
+			RomHacks.runExtraAction(Number(value), button);
 		},
 		romHackFileChanged: function (e) {
 			var file = e.currentTarget.files && e.currentTarget.files[0];

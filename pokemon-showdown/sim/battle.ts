@@ -1908,7 +1908,7 @@ export class Battle {
 
 				pokemon.trapped = pokemon.maybeTrapped = false;
 				this.runEvent('TrapPokemon', pokemon);
-				if (!pokemon.knownType || this.dex.getImmunity('trapped', pokemon)) {
+				if (!pokemon.knownType || pokemon.runTrappingImmunity()) {
 					this.runEvent('MaybeTrapPokemon', pokemon);
 				}
 				// canceling switches would leak information
@@ -1934,7 +1934,7 @@ export class Battle {
 							}
 							const ability = this.dex.abilities.get(abilityName);
 							if (ruleTable.has('-ability:' + ability.id)) continue;
-							if (pokemon.knownType && !this.dex.getImmunity('trapped', pokemon)) continue;
+							if (pokemon.knownType && !pokemon.runTrappingImmunity()) continue;
 							this.singleEvent('FoeMaybeTrapPokemon', ability, {}, pokemon, source);
 						}
 					}
@@ -3075,7 +3075,7 @@ export class Battle {
 			}
 			pokemon.trapped = pokemon.maybeTrapped = false;
 			this.runEvent('TrapPokemon', pokemon);
-			if (!pokemon.knownType || this.dex.getImmunity('trapped', pokemon)) {
+			if (!pokemon.knownType || pokemon.runTrappingImmunity()) {
 				this.runEvent('MaybeTrapPokemon', pokemon);
 			}
 			if (this.gen > 2) {
@@ -3090,7 +3090,7 @@ export class Battle {
 						if (abilitySlot === 'H' && species.unreleasedHidden) continue;
 						const ability = this.dex.abilities.get(abilityName);
 						if (ruleTable.has('-ability:' + ability.id)) continue;
-						if (pokemon.knownType && !this.dex.getImmunity('trapped', pokemon)) continue;
+						if (pokemon.knownType && !pokemon.runTrappingImmunity()) continue;
 						this.singleEvent('FoeMaybeTrapPokemon', ability, {}, pokemon, source);
 					}
 				}

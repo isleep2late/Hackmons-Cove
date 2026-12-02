@@ -316,6 +316,11 @@ The type chart is stored as the cells that differ from the parent generation's c
 - **Base ROMs are private**. They live in `config/romhack-bases`, are never served and are never written anywhere
   else. Only data derived from a patched ROM is published.
 
+## Optional extra routes
+
+`overlayRoute` in `index.ts` can hand an otherwise unanswered `/romhacks/` request to an optional local handler.
+With no handler configured, which is the default, those requests get the usual 404.
+
 ## Upload limits and safety
 
 All of these are constants at the top of `index.ts`, except the dex cache bound, which is in `sim/dex.ts`.

@@ -3022,6 +3022,16 @@ export const RomHacks = new class {
 		const port = https ? (server.port || 443) : (server.httpport || server.port || 80);
 		return `${https ? 'https' : 'http'}://${host}:${port}`;
 	}
+	extraActions(): { label: string, title?: string, run: (id: string, server: string, elem: HTMLElement) => void }[] {
+		const list = window.PhnnRomHackActions;
+		if (!Array.isArray(list)) return [];
+		return list.filter(entry => entry && typeof entry.label === 'string' && typeof entry.run === 'function');
+	}
+	runExtraAction(index: number, elem: HTMLElement) {
+		const action = this.extraActions()[index];
+		if (!action || !this.active) return;
+		action.run(this.active.sha256, this.serverUrl(), elem);
+	}
 	trusted(sha256: unknown) {
 		return typeof sha256 === 'string' && /^[0-9a-f]{64}$/.test(sha256) && !window.Config?.testclient;
 	}
