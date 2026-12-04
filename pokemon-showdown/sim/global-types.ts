@@ -32,7 +32,6 @@ type Pokemon = import('./pokemon').Pokemon;
 type EffectState = import('./pokemon').EffectState;
 type PRNGSeed = import('./prng').PRNGSeed;
 type Side = import('./side').Side;
-type DynamaxOptions = import('./side').DynamaxOptions;
 type TeamValidator = import('./team-validator').TeamValidator;
 type PokemonSources = import('./team-validator').PokemonSources;
 
@@ -60,7 +59,7 @@ declare namespace TierTypes {
 	export type Singles = "AG" | "Uber" | "(AG)" | "OU" | "(OU)" | "UUBL" | "UU" | "RUBL" | "RU" | "NUBL" | "NU" |
 		"PUBL" | "PU" | "ZUBL" | "ZU" | "NFE" | "LC" | "Brick";
 	export type Doubles = "DUber" | "(DUber)" | "DOU" | "(DOU)" | "DBL" | "DUU" | "(DUU)" | "NFE" | "LC";
-	export type Other = "Unreleased" | "Illegal" | "CAP" | "CAP NFE" | "CAP LC" | "PHNN";
+	export type Other = "Unreleased" | "Illegal" | "CAP" | "CAP NFE" | "CAP LC" | "PHNN" | "Petmod";
 }
 
 interface EventInfo {
@@ -171,6 +170,7 @@ type SideID = 'p1' | 'p2' | 'p3' | 'p4';
 type SpreadMoveTargets = (Pokemon | false | null)[];
 type SpreadMoveDamage = (number | boolean | undefined)[];
 type ZMoveOptions = ({ move: string, target: MoveTarget } | null)[];
+type DynamaxOptions = import('./side').DynamaxOptions;
 
 interface BattleScriptsData {
 	gen: number;
@@ -295,7 +295,6 @@ interface ModdedBattleSide {
 
 interface ModdedBattlePokemon {
 	inherit?: true;
-	lostItemForDelibird?: Item | null;
 	boostBy?: (this: Pokemon, boost: SparseBoostsTable) => boolean | number;
 	clearBoosts?: (this: Pokemon) => void;
 	clearVolatile?: (this: Pokemon, includeSwitchFlags?: boolean) => void;
@@ -314,7 +313,6 @@ interface ModdedBattlePokemon {
 	getAbility?: (this: Pokemon) => Ability;
 	getActionSpeed?: (this: Pokemon) => number;
 	getItem?: (this: Pokemon) => Item;
-	getDynamaxRequest?: (this: Pokemon, skipChecks?: boolean) => DynamaxOptions | undefined;
 	getMoveRequestData?: (this: Pokemon) => {
 		moves: { move: string, id: ID, target?: string, disabled?: boolean }[],
 		maybeDisabled?: boolean, trapped?: boolean, maybeTrapped?: boolean,
@@ -365,6 +363,8 @@ interface ModdedBattlePokemon {
 	queryLinkMove?: (
 		this: Pokemon, move: ActiveMove, ignoreDisabled?: boolean
 	) => { linkIndex: number, linkedMoves: [ActiveMove, ActiveMove] };
+
+	getDynamaxRequest?: (this: Pokemon, skipChecks?: boolean) => DynamaxOptions | undefined;
 }
 
 interface ModdedBattleQueue extends Partial<BattleQueue> {
@@ -427,6 +427,7 @@ interface ModdedBattleScriptsData extends Partial<BattleScriptsData> {
 	getTarget?: (
 		this: Battle, pokemon: Pokemon, move: string | Move, targetLoc: number, originalTarget?: Pokemon
 	) => Pokemon | null;
+	getRandomTarget?: (this: Battle, pokemon: Pokemon, move: string | Move) => Pokemon | null;
 	singleEvent?: (this: Battle, eventid: string, effect: Effect, state: EffectState | Record<string, never> | null,
 		target: string | Pokemon | Side | Field | Battle | null, source?: string | Pokemon | Effect | false | null,
 		sourceEffect?: Effect | string | null, relayVar?: any, customCallback?: unknown) => any;

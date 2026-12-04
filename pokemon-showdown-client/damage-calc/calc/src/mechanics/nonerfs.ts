@@ -18,13 +18,11 @@ import {Result} from '../result';
 import {
   chainMods,
   checkAirLock,
-  checkDauntlessShield,
   checkDownload,
-  checkEmbody,
+  checkEntryBoostAbilities,
   checkForecast,
   checkInfiltrator,
   checkIntimidate,
-  checkIntrepidSword,
   checkItem,
   checkMultihitBoost,
   checkSeedBoost,
@@ -73,10 +71,8 @@ export function calculateNoNerfs(
   checkRawStatChanges(defender, field.defenderSide.isPowerTrick, field.isWonderRoom);
   checkSeedBoost(attacker, field);
   checkSeedBoost(defender, field);
-  checkDauntlessShield(attacker, gen);
-  checkDauntlessShield(defender, gen);
-  checkEmbody(attacker, gen);
-  checkEmbody(defender, gen);
+  checkEntryBoostAbilities(attacker, gen);
+  checkEntryBoostAbilities(defender, gen);
 
   computeFinalStats(gen, attacker, defender, field, 'def', 'spd', 'spe');
 
@@ -84,9 +80,6 @@ export function calculateNoNerfs(
   checkIntimidate(gen, defender, attacker);
   checkDownload(attacker, defender, field.isWonderRoom);
   checkDownload(defender, attacker, field.isWonderRoom);
-  checkIntrepidSword(attacker, gen);
-  checkIntrepidSword(defender, gen);
-
   checkWindRider(attacker, field.attackerSide);
   checkWindRider(defender, field.defenderSide);
 
@@ -144,8 +137,10 @@ export function calculateNoNerfs(
     move.flags.contact = 1;
   }
 
-  const breaksProtect = move.breaksProtect || move.isZ || attacker.isDynamaxed ||
-  (attacker.hasAbility('Unseen Fist', 'Piercing Drill') && move.flags.contact);
+  const breaksProtect = !defender.isDynamaxed &&
+  (move.breaksProtect || move.isZ || attacker.isDynamaxed ||
+  (attacker.hasAbility('Unseen Fist', 'Piercing Drill') && move.flags.contact)) ||
+  move.name === 'G-Max One Blow' || move.name === 'G-Max Rapid Flow';
 
   if (field.defenderSide.isProtected && !breaksProtect) {
     desc.isProtected = true;
@@ -334,6 +329,10 @@ export function calculateNoNerfs(
     field.defenderSide.isAuroraVeil = false;
   }
 
+  if (attacker.hasAbility('Electromorphosis') && attacker.abilityOn) {
+    field.attackerSide.isCharge = true;
+  }
+
   let hasAteAbilityTypeChange = false;
   let isAerilate = false;
   let isPixilate = false;
@@ -368,7 +367,7 @@ export function calculateNoNerfs(
       type = 'Ice';
     } else if ((isNormalize = attacker.hasAbility('Normalize'))) { // Boosts any type
       type = 'Normal';
-    } else if ((isDragonize = attacker.hasAbility('Dragonize')) && normal) {
+    } else if ((isDragonize = attacker.hasAbility('Dragonize') && normal)) {
       type = 'Dragon';
     }
     if (isGalvanize || isPixilate || isRefrigerate || isAerilate || isNormalize || isDragonize) {
@@ -673,12 +672,14 @@ export function calculateNoNerfs(
   );
 
   let protect = false;
-  if (field.defenderSide.isProtected &&
-    (attacker.isDynamaxed ||
-      attacker.hasAbility('Unseen Fist', 'Piercing Drill') ||
-      (move.isZ && attacker.item && attacker.item.includes(' Z')))) {
-    protect = true;
-    desc.isProtected = true;
+  if (field.defenderSide.isProtected) {
+    if (attacker.isDynamaxed &&
+    !(move.name === 'G-Max One Blow' || move.name === 'G-Max Rapid Flow') ||
+    !attacker.isDynamaxed && (attacker.hasAbility('Unseen Fist', 'Piercing Drill') ||
+    (move.isZ && attacker.item && attacker.item.includes(' Z')))) {
+      protect = true;
+      desc.isProtected = true;
+    }
   }
 
   const finalMod = chainMods(finalMods, 41, 131072);
@@ -1106,8 +1107,8 @@ export function calculateBPModsNoNerfs(
   // The last case only applies when the Pokemon has the Mega Stone that matches its species
   // (or when it's already a Mega-Evolution)
   if (!resistedKnockOffDamage && defenderItem) {
-    const item = gen.items.get(toID(defenderItem))!;
-    resistedKnockOffDamage = !!(item.megaStone &&
+    const item = gen.items.get(toID(defenderItem));
+    resistedKnockOffDamage = !!(item?.megaStone &&
       (item.megaStone[defender.name] || Object.values(item.megaStone).includes(defender.name)));
   }
 
@@ -1222,6 +1223,11 @@ export function calculateBPModsNoNerfs(
   ) {
     bpMods.push(6144);
     desc.attackerAbility = attacker.ability;
+  }
+
+  if (field.attackerSide.isCharge && move.hasType('Electric')) {
+    bpMods.push(8192);
+    desc.isCharge = true;
   }
 
   const aura = `${move.type} Aura`;
@@ -1833,7 +1839,8 @@ export function calculateFinalModsNoNerfs(
     desc.defenderAbility = defender.ability;
   }
 
-  if (defender.hasAbility('Fluffy') && move.flags.contact && !attacker.hasAbility('Long Reach')) {
+  const halveContactMoveDmg = defender.hasAbility('Fluffy') || defender.hasAbility('Aura Guard');
+  if (halveContactMoveDmg && move.flags.contact && !attacker.hasAbility('Long Reach')) {
     finalMods.push(2048);
     desc.defenderAbility = defender.ability;
   } else if (

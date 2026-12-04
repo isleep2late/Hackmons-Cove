@@ -782,63 +782,37 @@ export const NN_SPECIES_PATCH: any = {
     weightkg: 30
   },
   "Chimecho-Mega": {
-    weightkg: 1,
-    abilities: {
-      "0": "Filter"
-    }
+    weightkg: 1
   },
   "Absol-Mega-Z": {
-    weightkg: 47,
-    abilities: {
-      "0": "Shadow Tag"
-    }
+    weightkg: 47
   },
   "Staraptor-Mega": {
-    weightkg: 24.9,
-    abilities: {
-      "0": "No Guard"
-    }
+    weightkg: 24.9
   },
   "Garchomp-Mega-Z": {
-    weightkg: 95,
-    abilities: {
-      "0": "Sheer Force"
-    }
+    weightkg: 95
   },
   "Lucario-Mega-Z": {
     weightkg: 57.5
-  },
-  "Golurk-Mega": {
-    abilities: {
-      "0": "Iron Fist"
-    }
   },
   "Crabominable-Mega": {
     weightkg: 180
   },
   "Golisopod-Mega": {
-    weightkg: 108,
-    abilities: {
-      "0": "Filter"
-    }
+    weightkg: 108
   },
   "Magearna-Mega": {
     weightkg: 80.5
   },
   "Scovillain-Mega": {
-    weightkg: 15,
-    abilities: {
-      "0": "Chlorophyll"
-    }
+    weightkg: 15
   },
   "Baxcalibur-Mega": {
     weightkg: 210
   },
   "Glimmora-Mega": {
-    weightkg: 45,
-    abilities: {
-      "0": "Toxic Debris"
-    }
+    weightkg: 45
   },
   Bulbasaur: {
     bs: {
@@ -958,8 +932,7 @@ export const NN_SPECIES_PATCH: any = {
       sa: 90,
       sd: 80,
       sp: 70
-    },
-    canGigantamax: "G-Max Befuddle"
+    }
   },
   Weedle: {
     bs: {
