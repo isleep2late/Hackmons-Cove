@@ -2255,6 +2255,12 @@ export default {
 			"Berserk": {
 				"onDamage": "modified"
 			},
+			"Stalwart": {
+				"onModifyMove": "modified"
+			},
+			"Toxic Boost": {
+				"onBasePower": "modified"
+			},
 			"Unseen Fist": {
 				"onModifyMove": null
 			}
