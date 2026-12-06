@@ -15,5 +15,5 @@
 #
 # Format: <subtree prefix> <40-char upstream sha>   (one per line, '#' comments ignored)
 
-pokemon-showdown 992df22beea6b6338e2a3f939b4e1f00c7625109
+pokemon-showdown 7aa073fb2e466ad984fa24619312f87e42543a46
 pokemon-showdown-client ce010f8d7c2a526368797e381a5be6b12f23a17b
