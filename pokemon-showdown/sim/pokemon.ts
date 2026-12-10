@@ -1677,6 +1677,7 @@ export class Pokemon {
 
 		this.moveSlots = this.baseMoveSlots.slice();
 
+		this.illusion = null;
 		this.transformed = false;
 		this.ability = this.baseAbility;
 		this.hpType = this.baseHpType;
