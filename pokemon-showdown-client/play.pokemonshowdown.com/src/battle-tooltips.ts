@@ -9,7 +9,7 @@
  */
 
 import { Pokemon, type Battle, type PPState, type ServerPokemon } from "./battle";
-import { Dex, type ModdedDex, RomHacks, TL, toID, type ID } from "./battle-dex";
+import { Dex, MoveSuffix, type ModdedDex, RomHacks, TL, toID, type ID } from "./battle-dex";
 import type { BattleScene } from "./battle-animations";
 import { BattleLog } from "./battle-log";
 import { Move, BattleNatures } from "./battle-dex-data";
@@ -638,6 +638,7 @@ export class BattleTooltips {
 	showMoveTooltip(
 		move: Dex.Move, isZOrMax: string, pokemon: Pokemon, serverPokemon: ServerPokemon, gmaxMove?: Dex.Move
 	) {
+		move = this.ownMove(move, serverPokemon);
 		let text = '';
 
 		let zEffect = '';
@@ -1281,6 +1282,9 @@ export class BattleTooltips {
 		if (ability === 'purepower' || ability === 'hugepower') {
 			stats.atk *= 2;
 		}
+		if (ability === 'pureintellect') {
+			stats.spa *= 2;
+		}
 		if (ability === 'hustle' || (ability === 'gorillatactics' && !clientPokemon?.volatiles['dynamax'])) {
 			stats.atk = Math.floor(stats.atk * 1.5);
 		}
@@ -1749,11 +1753,24 @@ export class BattleTooltips {
 	/**
 	 * Gets the proper current type for moves with a variable type.
 	 */
+	ownMove(move: Dex.Move, serverPokemon?: ServerPokemon | null): Dex.Move {
+		const table = serverPokemon?.moveOverrides;
+		if (!table || !move || (move as any).customOverrides) return move;
+		const o = table[move.id] || (move.id.startsWith('hiddenpower') ? table['hiddenpower'] : undefined);
+		if (!o) return move;
+		const out = MoveSuffix.apply(move, o);
+		if (this.battle.gen <= 3 && o.type && !o.category && out.category !== 'Status') {
+			(out as any).category = Dex.getGen3Category(o.type);
+		}
+		return out;
+	}
+
 	getMoveType(
 		move: Dex.Move, value: ModifiableValue, forMaxMove?: boolean | Dex.Move
 	): [Dex.TypeName, Dex.CategoryName] {
 		const pokemon = value.pokemon;
 		const serverPokemon = value.serverPokemon;
+		move = this.ownMove(move, serverPokemon);
 
 		let moveType = move.type;
 		let category = move.category;
@@ -1859,6 +1876,9 @@ export class BattleTooltips {
 				break;
 			}
 		}
+
+		const customType = (move as any).customOverrides?.type;
+		if (customType) moveType = customType;
 
 		// Other abilities that change the move type.
 		const noTypeOverride = [
@@ -3513,7 +3533,8 @@ export class BattleStatGuesser {
 			// no change
 		} else if (this.ignoreEVLimits) {
 			// Gen 1-2, hackable EVs (like Hackmons)
-			evs = { hp: 252, atk: 252, def: 252, spa: 252, spd: 252, spe: 252 };
+			const num = this.useStatPoints ? 32 : 252;
+			evs = { hp: num, atk: num, def: num, spa: num, spd: num, spe: num };
 			if (!moveCount['PhysicalAttack']) evs.atk = 0;
 			if (!moveCount['SpecialAttack'] && this.dex.gen > 1) evs.spa = 0;
 			if (hasMove['gyroball'] || hasMove['trickroom']) evs.spe = 0;

@@ -791,7 +791,7 @@
 				var currentlyDynamaxed = (!canDynamax && maxMoves);
 				for (var i = 0; i < curActive.moves.length; i++) {
 					var moveData = curActive.moves[i];
-					var move = this.battle.dex.moves.get(moveData.move);
+					var move = this.tooltips.ownMove(this.battle.dex.moves.get(moveData.move), this.battle.myPokemon[pos]);
 					var name = move.name;
 					var pp = moveData.pp + '/' + moveData.maxpp;
 					if (this.battle && this.battle.rules['Infinite PP'] && moveData.maxpp) pp = '\u221E';

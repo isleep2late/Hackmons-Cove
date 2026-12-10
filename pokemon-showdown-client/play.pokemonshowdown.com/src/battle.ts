@@ -797,13 +797,13 @@ export class Side {
 			this.sideConditions[condition] = [effect.name, 1, 4, 0];
 			break;
 		case 'grasspledge':
-			this.sideConditions[condition] = ['Swamp', 1, 4, 0];
+			this.sideConditions[condition] = ['Swamp', 1, 4, this.battle.isCustomDisguises() ? 8 : 0];
 			break;
 		case 'waterpledge':
-			this.sideConditions[condition] = ['Rainbow', 1, 4, 0];
+			this.sideConditions[condition] = ['Rainbow', 1, 4, this.battle.isCustomDisguises() ? 8 : 0];
 			break;
 		case 'firepledge':
-			this.sideConditions[condition] = ['Sea of Fire', 1, 4, 0];
+			this.sideConditions[condition] = ['Sea of Fire', 1, 4, this.battle.isCustomDisguises() ? 8 : 0];
 			break;
 		default:
 			this.sideConditions[condition] = [effect.name, 1, 0, 0];
@@ -1092,6 +1092,7 @@ export interface ServerPokemon extends PokemonDetails, PokemonHealth {
 	};
 	/** currently an ID, will revise to name */
 	moves: string[];
+	moveOverrides?: { [moveid: string]: NonNullable<import('./battle-dex').MoveSuffixParts['overrides']> };
 	/** currently an ID, will revise to name */
 	baseAbility: string;
 	/** currently an ID, will revise to name */
@@ -1301,6 +1302,9 @@ export class Battle {
 				return;
 			}
 		}
+	}
+	isCustomDisguises() {
+		return toID(this.tier).includes('customdisguises');
 	}
 	addPseudoWeather(weather: string, minTimeLeft: number, timeLeft: number) {
 		this.pseudoWeather.push([weather, minTimeLeft, timeLeft]);
@@ -1519,8 +1523,8 @@ export class Battle {
 				this.weatherTimeLeft = 0;
 				this.weatherMinTimeLeft = 0;
 			} else if (weather === 'fog') {
-				this.weatherTimeLeft = 5;
-				this.weatherMinTimeLeft = 0;
+				this.weatherTimeLeft = this.isCustomDisguises() ? 8 : 5;
+				this.weatherMinTimeLeft = this.isCustomDisguises() ? 5 : 0;
 			} else {
 				this.weatherTimeLeft = (this.gen <= 3 ? 5 : 8);
 				this.weatherMinTimeLeft = (this.gen <= 3 ? 0 : 5);
@@ -2530,6 +2534,19 @@ export class Battle {
 			let effect = Dex.getEffect(kwArgs.from);
 			let ofpoke = this.getPokemon(kwArgs.of);
 			poke.rememberAbility(ability.name, effect.id && !kwArgs.fail);
+			const endlessPledge = ({
+				petrichor: 'waterpledge', hellraiser: 'firepledge', slog: 'grasspledge',
+			} as { [k: string]: string })[ability.id];
+			if (endlessPledge && !kwArgs.silent) {
+				const pledgeSide = ability.id === 'petrichor' ? poke.side : poke.side.foe;
+				const existing = pledgeSide.sideConditions[endlessPledge];
+				if (existing) {
+					existing[2] = 0;
+					existing[3] = 0;
+				} else {
+					this.infiniteFieldPending = true;
+				}
+			}
 
 			if (kwArgs.silent) {
 				// do nothing
@@ -3279,6 +3296,9 @@ export class Battle {
 					}
 				}
 				if (this.gen > 6) maxTimeLeft = 8;
+			}
+			if (['trickroom', 'magicroom', 'wonderroom'].includes(effect.id) && this.isCustomDisguises()) {
+				maxTimeLeft = 8;
 			}
 			if (kwArgs.persistent) minTimeLeft += 2;
 			if (this.infiniteFieldPending) {

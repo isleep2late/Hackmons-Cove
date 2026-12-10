@@ -236,6 +236,7 @@ export const sanitizePokemon = <
     usageMoves: (pokemon as CalcdexPokemon)?.usageMoves || [],
     stellarMoveMap: { ...(pokemon as CalcdexPokemon)?.stellarMoveMap },
     moveOverrides: { ...(pokemon as CalcdexPokemon)?.moveOverrides },
+    phnnMoveStats: { ...(pokemon as CalcdexPokemon)?.phnnMoveStats },
     showMoveOverrides: (pokemon as CalcdexPokemon)?.showMoveOverrides || false,
 
     // returns moveTrack and revealedMoves (guaranteed to be empty arrays, at the very least)

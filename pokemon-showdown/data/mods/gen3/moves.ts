@@ -361,7 +361,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onMoveFail(target, source, move) {
 			if (target.runImmunity('Fighting')) {
 				const damage = this.actions.getDamage(source, target, move, true);
-				if (typeof damage !== 'number') throw new Error("HJK recoil failed");
+				if (typeof damage !== 'number') return;
 				this.damage(this.clampIntRange(damage / 2, 1, Math.floor(target.maxhp / 2)), source, source, move);
 			}
 		},
@@ -376,7 +376,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onMoveFail(target, source, move) {
 			if (target.runImmunity('Fighting')) {
 				const damage = this.actions.getDamage(source, target, move, true);
-				if (typeof damage !== 'number') throw new Error("Jump Kick didn't recoil");
+				if (typeof damage !== 'number') return;
 				this.damage(this.clampIntRange(damage / 2, 1, Math.floor(target.maxhp / 2)), source, source, move);
 			}
 		},

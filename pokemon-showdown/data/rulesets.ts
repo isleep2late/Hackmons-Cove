@@ -5,6 +5,7 @@ import {
 	isCustomDisguisesFormat, romHackHasSpecies, romHackMode, ROM_HACK_REGULAR_UNAVAILABLE,
 } from "../sim/romhack-formats";
 import { ENIGMA_REMOVERS, enigmaGen3Pair, itemClauseKey } from "../sim/enigma";
+import { installMoveOverrides } from "../sim/move-suffix";
 
 const PHNN_EVO_AVAILABLE = new Set([null, undefined, 'Past', 'Unobtainable']);
 
@@ -982,22 +983,30 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 			}
 		},
 	},
+	custommovestats: {
+		effectType: 'ValidatorRule',
+		name: 'Custom Move Stats',
+		desc: "Each move may carry its own power, category, type, target and accuracy after its name: Move (PP/PP Ups) [power] {Physical|Special|Status} <Type> @Target %accuracy. In singles the target is Self or Foe. Accuracy is 1-100 or always.",
+		onBegin() {
+			installMoveOverrides(this);
+		},
+	},
 	customdisguisesexclusives: {
 		effectType: 'ValidatorRule',
 		name: 'Custom Disguises Exclusives',
-		desc: "The -ate abilities for every type, Thunderstorm, Infinity Extender, Question Memory, Shadow Memory, Silvally-Question and Silvally-Shadow are legal only in Custom Disguises; Fog and Fog Machine only in [Gen 9 No Nerfs] Custom Disguises.",
+		desc: "The -ate abilities for every type, Thunderstorm, Fog, Fog Machine, Rainbow Mist, Sea of Fire, Swampify, Mess Up, the Z-status moves, Petrichor, Hell Raiser, Slog, Wondrous, Tricky, Magical, Pure Intellect, Infinity Extender, Hazy Rock, Floor Tile, Pledge Totem, Question Memory, Shadow Memory, Silvally-Question and Silvally-Shadow are legal only in Custom Disguises. Gen 1 has no weather, so Thunderstorm, Fog, Fog Machine and Hazy Rock are not in its Custom Disguises.",
 		onValidateSet(set, format) {
 			const cdAbilities = [
 				'pesticize', 'umbranize', 'carbonize', 'specterize', 'fertilize', 'terranate', 'aggregate',
 				'ferronize', 'hydrate', 'pulverize', 'contaminate', 'prophetize', 'vantanate', 'anomalize',
+				'fogmachine', 'petrichor', 'hellraiser', 'slog', 'wondrous', 'tricky', 'magical', 'pureintellect',
 			];
-			const cdMoves = ['thunderstorm'];
-			const cdItems = ['infinityextender', 'questionmemory', 'shadowmemory'];
+			const cdMoves = ['thunderstorm', 'fog', 'rainbowmist', 'seaoffire', 'swampify', 'messup'];
+			const cdItems = ['infinityextender', 'questionmemory', 'shadowmemory', 'hazyrock', 'floortile', 'pledgetotem'];
 			const cdSpecies = ['silvallyquestion', 'silvallyshadow'];
-			const nnCdAbilities = ['fogmachine'];
-			const nnCdMoves = ['fog'];
+			const needsWeather = ['thunderstorm', 'fog', 'fogmachine', 'hazyrock'];
 			const isCD = format.id.includes('customdisguises');
-			const isNNCD = format.id.startsWith('gen9nonerfscustomdisguises');
+			const noWeather = isCD && this.dex.gen < 2;
 			const abilities = [set.ability, ...(set.phAbilities || '').split('/')].map(a => this.dex.toID(a)).filter(Boolean);
 			const moves = (set.moves || []).map(m => this.dex.toID(m));
 			const problems: string[] = [];
@@ -1005,10 +1014,15 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 			const items = [set.item, ...(set.phItems || '').split('/')].map(
 				i => (this.dex.items.get(i).enigmaBase || this.dex.toID(i)) as ID
 			).filter(Boolean);
-			for (const id of items) {
-				if (cdItems.includes(id) && !isCD) {
-					problems.push(`${name}'s item ${this.dex.items.get(id).name} is only allowed in Custom Disguises.`);
+			const refuse = (kind: string, id: string, label: string) => {
+				if (!isCD) {
+					problems.push(`${name}'s ${kind} ${label} is only allowed in Custom Disguises.`);
+				} else if (noWeather && needsWeather.includes(id)) {
+					problems.push(`${name}'s ${kind} ${label} does not exist in Gen 1, which has no weather.`);
 				}
+			};
+			for (const id of items) {
+				if (cdItems.includes(id)) refuse('item', id, this.dex.items.get(id).name);
 			}
 			const speciesIds = [set.species, set.disguise].map(s => this.dex.toID(s)).filter(Boolean);
 			for (const id of speciesIds) {
@@ -1017,19 +1031,11 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 				}
 			}
 			for (const id of abilities) {
-				if ((cdAbilities.includes(id) && !isCD) || (nnCdAbilities.includes(id) && !isNNCD)) {
-					const where = cdAbilities.includes(id) ? 'Custom Disguises' : '[Gen 9 No Nerfs] Custom Disguises';
-					problems.push(`${name}'s ability ${this.dex.abilities.get(id).name} is only allowed in ${where}.`);
-				}
+				if (cdAbilities.includes(id)) refuse('ability', id, this.dex.abilities.get(id).name);
 			}
 			for (const id of moves) {
-				if (cdMoves.includes(id) && isCD && this.dex.gen < 2) {
-					problems.push(`${name}'s move ${this.dex.moves.get(id).name} does not exist in Gen 1, which has no weather.`);
-					continue;
-				}
-				if ((cdMoves.includes(id) && !isCD) || (nnCdMoves.includes(id) && !isNNCD)) {
-					const where = cdMoves.includes(id) ? 'Custom Disguises' : '[Gen 9 No Nerfs] Custom Disguises';
-					problems.push(`${name}'s move ${this.dex.moves.get(id).name} is only allowed in ${where}.`);
+				if (cdMoves.includes(id) || (this.dex.moves.get(id) as any).zStatusOf) {
+					refuse('move', id, this.dex.moves.get(id).name);
 				}
 			}
 			return problems;
@@ -2566,11 +2572,12 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 		ruleset: ['OM Unobtainable Moves'],
 		checkCanLearn(move, species, setSources, set) {
 			const nonstandard = move.isNonstandard === 'Past' && !this.ruleTable.has('natdexmod');
+			const champions = this.dex.currentMod.includes('champions');
 			if (!nonstandard && !move.isZ && !move.isMax && !this.ruleTable.isRestricted(`move:${move.id}`)) {
 				const speciesTypes: string[] = [];
 				const moveTypes: string[] = [];
 				// BDSP can't import Pokemon from Home, so it shouldn't grant moves from archaic species types
-				const minObtainableSpeciesGen = this.dex.currentMod === 'gen8bdsp' ||
+				const minObtainableSpeciesGen = champions || this.dex.currentMod === 'gen8bdsp' ||
 					(this.dex.gen === 9 && !this.ruleTable.has('natdexmod')) ?
 					this.dex.gen : species.gen;
 				for (let i = this.dex.gen; i >= minObtainableSpeciesGen && i >= move.gen; i--) {
@@ -2578,7 +2585,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 					moveTypes.push(dex.moves.get(move.name).type);
 
 					const pokemon = dex.species.get(species.name);
-					if (pokemon.forme || pokemon.otherFormes) {
+					if (!champions && (pokemon.forme || pokemon.otherFormes)) {
 						const baseSpecies = dex.species.get(pokemon.baseSpecies);
 						const originalForme = dex.species.get(pokemon.changesFrom || pokemon.name);
 						speciesTypes.push(...originalForme.types);
@@ -2598,11 +2605,13 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 						speciesTypes.push(...pokemon.types);
 					}
 
-					let prevo = pokemon.prevo;
-					while (prevo) {
-						const prevoSpecies = dex.species.get(prevo);
-						speciesTypes.push(...prevoSpecies.types);
-						prevo = prevoSpecies.prevo;
+					if (!champions) {
+						let prevo = pokemon.prevo;
+						while (prevo) {
+							const prevoSpecies = dex.species.get(prevo);
+							speciesTypes.push(...prevoSpecies.types);
+							prevo = prevoSpecies.prevo;
+						}
 					}
 				}
 				if (moveTypes.some(m => speciesTypes.includes(m))) return null;

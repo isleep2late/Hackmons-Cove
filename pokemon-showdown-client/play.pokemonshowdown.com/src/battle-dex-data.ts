@@ -1613,7 +1613,7 @@ export class Ability implements Effect {
 
 	readonly rating: number;
 	readonly flags: AbilityFlags;
-	readonly isNonstandard: boolean;
+	readonly isNonstandard: string | null;
 	readonly phnnOnly: boolean;
 
 	constructor(id: ID, name: string, data: any) {
@@ -1628,7 +1628,7 @@ export class Ability implements Effect {
 		this.desc = data.desc || data.shortDesc || '';
 		this.rating = data.rating || 1;
 		this.flags = data.flags || {};
-		this.isNonstandard = !!data.isNonstandard;
+		this.isNonstandard = data.isNonstandard || null;
 		this.phnnOnly = !!data.phnnOnly;
 		if (!this.gen) {
 			if (this.num >= 234) {

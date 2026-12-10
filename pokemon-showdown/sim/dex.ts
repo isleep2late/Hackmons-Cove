@@ -39,6 +39,7 @@ import { Species, DexSpecies } from './dex-species';
 import { DexText } from './dex-text';
 import { Format, DexFormats } from './dex-formats';
 import { Utils } from '../lib/utils';
+import { addZStatusMoves } from './z-status-moves';
 import { Tags } from '../data/tags';
 import { installRomHackMechanics, type RomHackEngineTables, type RomHackMechanics } from './romhack-mechanics';
 import { romHackLearnsetTable, romHackMode, romHackRuleId, type RomHackLearnsetData } from './romhack-formats';
@@ -864,6 +865,7 @@ export class ModdedDex {
 
 		// Execute initialization script.
 		if (init) init.call(this);
+		addZStatusMoves(this, parentDex?.data.Moves);
 
 		return this.dataCache;
 	}

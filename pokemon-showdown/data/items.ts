@@ -8874,4 +8874,41 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		desc: "SpaceWorld '97 evolution stone. Evolves Eevee into Blacky (Umbreon), Gloom into Kireihana, and Weepinbell into Belmitt in the demo.",
 		gen: 2,
 	},
+	hazyrock: {
+		name: "Hazy Rock",
+		spritenum: 453,
+		fling: {
+			basePower: 60,
+		},
+		num: 0,
+		gen: 2,
+		isNonstandard: "Custom",
+		shortDesc: "Holder's use of Fog lasts 8 turns instead of 5.",
+		desc: "When the holder sets Fog with the move, the fog lasts 8 turns instead of 5. Custom Disguises only.",
+	},
+	floortile: {
+		name: "Floor Tile",
+		spritenum: 717,
+		fling: {
+			basePower: 30,
+		},
+		num: 0,
+		gen: 2,
+		isNonstandard: "Custom",
+		shortDesc: "Holder's Trick Room, Magic Room and Wonder Room last 8 turns.",
+		desc: "Trick Room, Magic Room and Wonder Room set by the holder, by move or by ability, last 8 turns instead of 5. Custom Disguises only.",
+	},
+	pledgetotem: {
+		name: "Pledge Totem",
+		spritenum: 662,
+		fling: {
+			basePower: 60,
+		},
+		num: 0,
+		gen: 2,
+		isNonstandard: "Custom",
+		shortDesc: "Holder's rainbow, sea of fire and swamp last 8 turns.",
+		desc: "The rainbow, sea of fire and swamp the holder sets, with the combined Pledge moves, Rainbow Mist, Sea of Fire or Swampify, last 8 turns instead of 4. Custom Disguises only.",
+	},
+
 };

@@ -297,9 +297,75 @@ export default {
 				"category": "Status",
 				"ignoreImmunity": true
 			},
-			"fog": {
+			"zshadowdown": {
 				"basePower": 0,
-				"type": "Normal",
+				"type": "Shadow",
+				"category": "Status",
+				"ignoreImmunity": true
+			},
+			"zshadowmist": {
+				"basePower": 0,
+				"type": "Shadow",
+				"category": "Status",
+				"ignoreImmunity": true
+			},
+			"zshadowpanic": {
+				"basePower": 0,
+				"type": "Shadow",
+				"category": "Status",
+				"ignoreImmunity": true
+			},
+			"zshadowhold": {
+				"basePower": 0,
+				"type": "Shadow",
+				"category": "Status",
+				"ignoreImmunity": true
+			},
+			"zshadowhalf": {
+				"basePower": 0,
+				"type": "Shadow",
+				"category": "Status",
+				"ignoreImmunity": true
+			},
+			"zshadowshed": {
+				"basePower": 0,
+				"type": "Shadow",
+				"category": "Status",
+				"ignoreImmunity": true
+			},
+			"zshadowsky": {
+				"basePower": 0,
+				"type": "Shadow",
+				"category": "Status",
+				"ignoreImmunity": true
+			},
+			"ztm02": {
+				"basePower": 0,
+				"type": "???",
+				"category": "Status",
+				"ignoreImmunity": true
+			},
+			"ztm05": {
+				"basePower": 0,
+				"type": "???",
+				"category": "Status",
+				"ignoreImmunity": true
+			},
+			"ztm26": {
+				"basePower": 0,
+				"type": "???",
+				"category": "Status",
+				"ignoreImmunity": true
+			},
+			"ztm41": {
+				"basePower": 0,
+				"type": "???",
+				"category": "Status",
+				"ignoreImmunity": true
+			},
+			"ztm52": {
+				"basePower": 0,
+				"type": "???",
 				"category": "Status",
 				"ignoreImmunity": true
 			}
@@ -781,9 +847,6 @@ export default {
 				"onBasePower": "modified"
 			},
 			"Shade Warning": {
-				"added": true
-			},
-			"Fog Machine": {
 				"added": true
 			},
 			"Wonder Guard": {
@@ -2039,6 +2102,9 @@ export default {
 			},
 			"tropkick": {
 				"basePower": 85
+			},
+			"zgrowth": {
+				"type": "Grass"
 			}
 		},
 		"typeChart": {
@@ -2377,6 +2443,18 @@ export default {
 			},
 			"bind": {
 				"ignoreImmunity": true
+			},
+			"zraindance": {
+				"type": "Normal"
+			},
+			"zsandattack": {
+				"type": "Normal"
+			},
+			"zspikes": {
+				"type": "Normal"
+			},
+			"zsunnyday": {
+				"type": "Normal"
 			}
 		},
 		"typeChart": {

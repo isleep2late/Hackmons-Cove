@@ -5,6 +5,50 @@ const DIST = path.resolve(__dirname, '../node_modules/@smogon/calc/dist/mechanic
 
 const PATCHES = [
 	{
+		file: 'gen3.js',
+		find: `    if (isPhysical && attacker.hasAbility('Huge Power', 'Pure Power')) {
+        at *= 2;
+        desc.attackerAbility = attacker.ability;
+    }`,
+		replace: `    if ((isPhysical && attacker.hasAbility('Huge Power', 'Pure Power')) ||
+        (!isPhysical && attacker.hasAbility('Pure Intellect'))) {
+        at *= 2;
+        desc.attackerAbility = attacker.ability;
+    }`,
+	},
+	{
+		file: 'gen4.js',
+		find: `    if (isPhysical && attacker.hasAbility('Pure Power', 'Huge Power')) {
+        attack *= 2;`,
+		replace: `    if ((isPhysical && attacker.hasAbility('Pure Power', 'Huge Power')) ||
+        (!isPhysical && attacker.hasAbility('Pure Intellect'))) {
+        attack *= 2;`,
+	},
+	{
+		file: 'gen56.js',
+		find: `    else if (attacker.hasAbility('Huge Power', 'Pure Power') && move.category === 'Physical') {
+        atMods.push(8192);`,
+		replace: `    else if ((attacker.hasAbility('Huge Power', 'Pure Power') && move.category === 'Physical') ||
+        (attacker.hasAbility('Pure Intellect') && move.category === 'Special')) {
+        atMods.push(8192);`,
+	},
+	{
+		file: 'champions.js',
+		find: `        (attacker.hasAbility('Huge Power', 'Pure Power') && move.category === 'Physical')) {
+        atMods.push(8192);`,
+		replace: `        (attacker.hasAbility('Huge Power', 'Pure Power') && move.category === 'Physical') ||
+        (attacker.hasAbility('Pure Intellect') && move.category === 'Special')) {
+        atMods.push(8192);`,
+	},
+	{
+		file: 'gen789.js',
+		find: `        (attacker.hasAbility('Huge Power', 'Pure Power') && move.category === 'Physical')) {
+        atMods.push(8192);`,
+		replace: `        (attacker.hasAbility('Huge Power', 'Pure Power') && move.category === 'Physical') ||
+        (attacker.hasAbility('Pure Intellect') && move.category === 'Special')) {
+        atMods.push(8192);`,
+	},
+	{
 		file: 'gen789.js',
 		find: '        baseDamage = Math.floor((0, util_2.OF32)(baseDamage * 1.5));',
 		replace: "        baseDamage = Math.floor((0, util_2.OF32)(baseDamage * (((typeof globalThis !== 'undefined') && globalThis.__phnnCalc && globalThis.__phnnCalc.critModifier) || 1.5)));",

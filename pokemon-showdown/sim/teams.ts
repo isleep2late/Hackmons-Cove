@@ -8,6 +8,7 @@
  */
 
 import { Dex, toID } from './dex';
+import { splitMoveSuffix } from './move-suffix';
 import type { PRNG, PRNGSeed } from './prng';
 
 interface ExportOptions {
@@ -156,7 +157,7 @@ export const Teams = new class Teams {
 			buf += `|${this.packName(set.ability)}`;
 
 			// moves
-			buf += '|' + set.moves.map(this.packName).join(',');
+			buf += '|' + set.moves.map(this.packMoveName).join(',');
 
 			// nature
 			buf += `|${set.nature || ''}`;
@@ -312,8 +313,9 @@ export const Teams = new class Teams {
 			j = buf.indexOf('|', i);
 			if (j < 0) return null;
 			set.moves = buf.substring(i, j).split(',', 24).map(name => {
-				const match = /(.*)(\((?:\d+|inf)(?:\/\d+)?\))$/i.exec(name);
-				if (match) return this.unpackName(match[1], Dex.moves) + ' ' + match[2];
+				const suffix = splitMoveSuffix(name);
+				const tail = [suffix.ppText, suffix.overrideText].filter(Boolean).join(' ');
+				if (tail) return this.unpackName(suffix.name, Dex.moves) + ' ' + tail;
 				return this.unpackName(name, Dex.moves);
 			});
 			i = j + 1;
@@ -434,6 +436,13 @@ export const Teams = new class Teams {
 		}
 
 		return team;
+	}
+
+	packMoveName(this: void, name: string | undefined | null) {
+		if (!name) return '';
+		const suffix = splitMoveSuffix(name);
+		const tail = [suffix.ppText, suffix.overrideText].filter(Boolean).join('');
+		return suffix.name.replace(/[^A-Za-z0-9]+/g, '') + tail.replace(/\s+/g, '');
 	}
 
 	/** Very similar to toID but without the lowercase conversion */
@@ -573,7 +582,9 @@ export const Teams = new class Teams {
 		// moves
 		for (let move of set.moves) {
 			if (move.startsWith(`Hidden Power `) && move.charAt(13) !== '[') {
-				move = `Hidden Power [${move.slice(13)}]`;
+				const suffix = splitMoveSuffix(move);
+				const tail = [suffix.ppText, suffix.overrideText].filter(Boolean).join(' ');
+				move = `Hidden Power [${suffix.name.slice(13)}]${tail ? ' ' + tail : ''}`;
 			}
 			out += `- ${move}  \n`;
 		}
@@ -725,9 +736,9 @@ export const Teams = new class Teams {
 			if (line !== 'undefined') set.nature = aggressive ? toID(line) : line;
 		} else if (line.startsWith('-') || line.startsWith('~')) {
 			line = line.slice(line.charAt(1) === ' ' ? 2 : 1);
-			if (line.startsWith('Hidden Power [')) {
-				const hpType = line.slice(14, -1);
-				line = 'Hidden Power ' + hpType;
+			if (/^Hidden Power \[(?!\d+\])/.test(line) && line.includes(']')) {
+				const hpType = line.slice(14, line.indexOf(']'));
+				line = ('Hidden Power ' + hpType + ' ' + line.slice(line.indexOf(']') + 1).trim()).trim();
 				if (!set.ivs && Dex.types.isName(hpType)) {
 					set.ivs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
 					const hpIVs = Dex.types.get(hpType).HPivs || {};

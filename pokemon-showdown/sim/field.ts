@@ -9,11 +9,29 @@ import { State } from './state';
 import { type EffectState } from './pokemon';
 import { toID } from './dex';
 
+const DURATION_ITEMS: { [id: string]: string } = {
+	trickroom: 'floortile', wonderroom: 'floortile', magicroom: 'floortile',
+	firepledge: 'pledgetotem', grasspledge: 'pledgetotem', waterpledge: 'pledgetotem',
+};
+
 export function applyInfinityExtender(
 	battle: Battle, source: Pokemon | 'debug' | null | undefined, status: Condition, state: EffectState
 ) {
-	if (!source || source === 'debug' || !state.duration || state.duration <= 2) return false;
-	if (!source.hasItem('infinityextender')) return false;
+	if (!source || source === 'debug' || !state.duration) return false;
+	const durationItem = DURATION_ITEMS[status.id];
+	if (durationItem && state.duration < 8) {
+		const ownMagicRoom = status.id === 'magicroom' && battle.field.pseudoWeather['magicroom'] === state;
+		if (ownMagicRoom) delete battle.field.pseudoWeather['magicroom'];
+		const extends8 = source.hasItem(durationItem);
+		if (ownMagicRoom) battle.field.pseudoWeather['magicroom'] = state;
+		if (extends8) state.duration = 8;
+	}
+	if (state.duration <= 2) return false;
+	const ownRoom = status.id === 'magicroom' && battle.field.pseudoWeather['magicroom'] === state;
+	if (ownRoom) delete battle.field.pseudoWeather['magicroom'];
+	const holds = source.hasItem('infinityextender');
+	if (ownRoom) battle.field.pseudoWeather['magicroom'] = state;
+	if (!holds) return false;
 	state.duration = 0;
 	const held = source.getItem();
 	battle.add('-activate', source, held.enigmaBase === 'infinityextender' ? held.fullname : 'item: Infinity Extender');

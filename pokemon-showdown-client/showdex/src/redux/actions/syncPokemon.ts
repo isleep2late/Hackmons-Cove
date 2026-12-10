@@ -614,6 +614,20 @@ export const syncPokemon = (
       syncedPokemon.serverMoves = replaceBehemothMoves(syncedPokemon.speciesForme, serverMoves);
     }
 
+    const serverMoveStats = (serverPokemon as Showdown.ServerPokemon & { moveOverrides?: Record<string, CalcdexPokemon['phnnMoveStats'][MoveName]> }).moveOverrides;
+
+    if (serverMoveStats && !syncedPokemon.transformedForme) {
+      syncedPokemon.phnnMoveStats = Object.entries(serverMoveStats).reduce((table, [id, stats]) => {
+        const name = (id === 'hiddenpower'
+          ? serverMoves?.find((m) => m.startsWith('Hidden Power'))
+          : dex.moves.get(id)?.name) as MoveName;
+
+        if (name) table[name] = stats;
+
+        return table;
+      }, {} as CalcdexPokemon['phnnMoveStats']);
+    }
+
     syncedPokemon.transformedMoves = replaceBehemothMoves(
       syncedPokemon.transformedForme,
       [...(serverMoves?.length && syncedPokemon.transformedForme ? serverMoves : [])],
