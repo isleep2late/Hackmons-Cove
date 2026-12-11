@@ -1,10 +1,10 @@
 <div align="center">
 
-![Mewtwo](https://i.ibb.co/qfKMGc9/Mewtwo-Gen1-NN.png)
+![Mewtwo](https://play.pokemonshowdown.com/sprites/gen1/mewtwo.png)
 
 # **HACKMONS COVE**
 
-![Eternamax](https://i.ibb.co/GfpjyjLP/Emax-Gen8-NN.png)
+![Eternamax](https://play.pokemonshowdown.com/sprites/ani/eternatus-eternamax.gif)
 
 [![Pokemon Showdown](https://img.shields.io/badge/Pokemon-Showdown-orange)](https://pokemonshowdown.com/)
 [![Pure Hackmons Format Details](https://img.shields.io/badge/Format-Pure%20Hackmons-red)](https://www.smogon.com/dex/ss/formats/pure-hackmons/)
