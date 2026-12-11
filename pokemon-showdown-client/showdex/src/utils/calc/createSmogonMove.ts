@@ -31,6 +31,42 @@ export type SmogonMoveOverrides = Omit<Partial<InstanceType<typeof SmogonMove>>,
   basePower?: number;
 };
 
+const phnnZPower = (bp: number) => (bp <= 55 ? 100 : bp <= 65 ? 120 : bp <= 75 ? 140 : bp <= 85 ? 160
+  : bp <= 95 ? 175 : bp <= 100 ? 180 : bp <= 110 ? 185 : bp <= 125 ? 190 : bp <= 130 ? 195 : 200);
+
+const phnnMaxPower = (bp: number, type: string) => (type === 'Fighting' || type === 'Poison'
+  ? (bp <= 40 ? 70 : bp <= 50 ? 75 : bp <= 60 ? 80 : bp <= 70 ? 85 : bp <= 100 ? 90 : bp <= 140 ? 95 : 100)
+  : (bp <= 40 ? 90 : bp <= 50 ? 100 : bp <= 60 ? 110 : bp <= 70 ? 120 : bp <= 100 ? 130 : bp <= 140 ? 140 : 150));
+
+const phnnMoveStatsOverride = (
+  stats: CalcdexPokemon['phnnMoveStats'][MoveName],
+  baseType: string,
+  gen: number,
+): Partial<CalcdexMoveOverride> => {
+  if (!stats) {
+    return {};
+  }
+
+  const output: Partial<CalcdexMoveOverride> = {};
+
+  if (stats.type) output.type = stats.type as Showdown.TypeName;
+  if (stats.category) output.category = stats.category as Showdown.MoveCategory;
+
+  if (gen <= 3 && stats.type && !stats.category) {
+    output.category = (['Fire', 'Water', 'Grass', 'Ice', 'Electric', 'Dark', 'Psychic', 'Dragon'].includes(stats.type)
+      ? 'Special'
+      : 'Physical') as Showdown.MoveCategory;
+  }
+
+  if (typeof stats.basePower === 'number') {
+    output.basePower = stats.basePower;
+    output.zBasePower = phnnZPower(stats.basePower);
+    output.maxBasePower = phnnMaxPower(stats.basePower, stats.type || baseType || '');
+  }
+
+  return output;
+};
+
 export const createSmogonMove = (
   format: string,
   pokemon: CalcdexPokemon,
@@ -113,7 +149,7 @@ export const createSmogonMove = (
   ) as CalcdexMoveOverride;
 
   // check if the user specified any overrides for this move
-  const calcdexOverrides: CalcdexMoveOverride = { ...defaultOverrides, ...(getPhnnMoveOverrides(format, moveName, pokemon.ivs) as CalcdexMoveOverride), ...(phnnGmaxOverride || {}), ...moveOverrides?.[moveName] };
+  const calcdexOverrides: CalcdexMoveOverride = { ...defaultOverrides, ...(getPhnnMoveOverrides(format, moveName, pokemon.ivs) as CalcdexMoveOverride), ...(phnnGmaxOverride || {}), ...phnnMoveStatsOverride(pokemon.phnnMoveStats?.[moveName], dex.moves.get(moveName as Parameters<typeof dex.moves.get>[0])?.type, gen), ...moveOverrides?.[moveName] };
   const {
     type: typeOverride,
     category: categoryOverride,

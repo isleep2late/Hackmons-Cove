@@ -288,6 +288,10 @@ export const calcPokemonFinalStats = (
     record.apply('atk', 2, 'abilities', dex.abilities.get(ability)?.name || ability);
   }
 
+  if (ability === 'pureintellect') {
+    record.apply('spa', 2, 'abilities', dex.abilities.get(ability)?.name || ability);
+  }
+
   // 50% ATK boost if ability is "Hustle" or "Gorilla Tactics" (and not dynamaxed, for the latter only)
   if (ability === 'hustle' || (ability === 'gorillatactics' && !hasDynamax)) {
     record.apply('atk', 1.5, 'abilities', dex.abilities.get(ability)?.name || ability);

@@ -22744,4 +22744,118 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		target: "normal",
 		type: "???",
 	},
+	fog: {
+		num: 0,
+		gen: 2,
+		accuracy: true,
+		basePower: 0,
+		category: "Status",
+		isNonstandard: "Custom",
+		name: "Fog",
+		shortDesc: "5 turns: moves that check accuracy have 3/5 accuracy.",
+		desc: "For 5 turns, the weather becomes Fog, the deep fog of Generation 4. The accuracy of every move that can miss, except OHKO moves, is multiplied by 3/5, for both sides. Weather Ball doubles in power but stays Normal type, and Defog clears the fog, even while Cloud Nine or Air Lock suppresses it. Custom Disguises only.",
+		pp: 5,
+		priority: 0,
+		flags: {},
+		weather: 'fog',
+		secondary: null,
+		target: "all",
+		type: "Normal",
+		contestType: "Beautiful",
+	},
+	rainbowmist: {
+		num: 0,
+		gen: 1,
+		accuracy: true,
+		basePower: 0,
+		category: "Status",
+		isNonstandard: "Custom",
+		name: "Rainbow Mist",
+		shortDesc: "4 turns: user's side gets a rainbow (2x secondary chances).",
+		desc: "For 4 turns, a rainbow appears on the user's side, as when Fire Pledge and Water Pledge are combined. The chance of each secondary effect of the user's side's moves is doubled, and this stacks with Serene Grace. Flinch chances are not doubled for a Serene Grace user. Custom Disguises only.",
+		pp: 10,
+		priority: 0,
+		flags: { snatch: 1, metronome: 1 },
+		sideCondition: 'waterpledge',
+		secondary: undefined,
+		target: "allySide",
+		type: "Water",
+		contestType: "Beautiful",
+	},
+	seaoffire: {
+		num: 0,
+		gen: 1,
+		accuracy: true,
+		basePower: 0,
+		category: "Status",
+		isNonstandard: "Custom",
+		name: "Sea of Fire",
+		shortDesc: "4 turns: foes lose 1/8 max HP each turn unless Fire.",
+		desc: "For 4 turns, a sea of fire surrounds the opposing side, as when Fire Pledge and Grass Pledge are combined. At the end of each turn, each opposing Pokemon that is not Fire type loses 1/8 of its maximum HP, rounded down. Custom Disguises only.",
+		pp: 10,
+		priority: 0,
+		flags: { reflectable: 1, metronome: 1 },
+		sideCondition: 'firepledge',
+		secondary: undefined,
+		target: "foeSide",
+		type: "Fire",
+		contestType: "Beautiful",
+	},
+	swampify: {
+		num: 0,
+		gen: 1,
+		accuracy: true,
+		basePower: 0,
+		category: "Status",
+		isNonstandard: "Custom",
+		name: "Swampify",
+		shortDesc: "4 turns: a swamp quarters the Speed of the foes.",
+		desc: "For 4 turns, a swamp surrounds the opposing side, as when Grass Pledge and Water Pledge are combined. The Speed of each opposing Pokemon is multiplied by 0.25. Custom Disguises only.",
+		pp: 10,
+		priority: 0,
+		flags: { reflectable: 1, metronome: 1 },
+		sideCondition: 'grasspledge',
+		secondary: undefined,
+		target: "foeSide",
+		type: "Grass",
+		contestType: "Beautiful",
+	},
+	messup: {
+		num: 0,
+		gen: 1,
+		accuracy: true,
+		basePower: 0,
+		category: "Status",
+		isNonstandard: "Custom",
+		name: "Mess Up",
+		shortDesc: "Sets 3 Spikes, 2 Toxic Spikes, Rocks, Web, Sharp Steel.",
+		desc: "Sets up every entry hazard on the opposing side at once: Spikes up to 3 layers, Toxic Spikes up to 2 layers, Stealth Rock, Sticky Web and Sharp Steel. Hazards already at their maximum are left as they are. Fails only if every hazard is already at its maximum. Custom Disguises only.",
+		pp: 5,
+		priority: 0,
+		flags: { reflectable: 1, metronome: 1, mustpressure: 1 },
+		onHit(target, source, move) {
+			if (this.gen !== 1) return;
+			return (this.dex.moves.get('messup') as any).onHitSide.call(this, target.side, source, move);
+		},
+		onHitSide(side, source) {
+			let success = false;
+			const layers: [string, number][] = [
+				['spikes', 3], ['toxicspikes', 2], ['stealthrock', 1], ['stickyweb', 1], ['gmaxsteelsurge', 1],
+			];
+			for (const [id, max] of layers) {
+				for (let i = 0; i < max; i++) {
+					const state = side.sideConditions[id];
+					if (state && (max === 1 || (state.layers || 1) >= max)) break;
+					if (side.addSideCondition(id, source)) success = true;
+				}
+			}
+			return success;
+		},
+		secondary: undefined,
+		target: "foeSide",
+		type: "Normal",
+		zMove: { boost: { def: 1 } },
+		contestType: "Clever",
+	},
+
 };

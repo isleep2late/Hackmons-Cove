@@ -15,6 +15,7 @@ import { Teams } from './teams';
 import { PRNG } from './prng';
 import { type RuleTable } from './dex-formats';
 import { isCustomDisguisesFormat, romHackHasSpecies } from './romhack-formats';
+import { formatMoveOverrides, joinMoveSuffix, moveOverrideProblems, splitMoveSuffix } from './move-suffix';
 import {
 	ENIGMA_GEN3_BASES, ENIGMA_PRESETS, enigmaExclusionReason, enigmaParamKind,
 } from './enigma';
@@ -571,6 +572,20 @@ export class TeamValidator {
 		return { outOfBattleSpecies, tierSpecies };
 	}
 
+	validateMoveOverrides(set: PokemonSet, suffix: ReturnType<typeof splitMoveSuffix>, ruleTable: RuleTable): string[] {
+		const dex = this.dex;
+		const name = set.name || set.species;
+		const move = dex.moves.get(suffix.name);
+		const label = move.exists ? move.name : suffix.name;
+		const problems: string[] = [];
+		if (!ruleTable.has('custommovestats')) {
+			return [`${name}'s ${label} has custom move stats, which are only allowed in Custom Disguises and ROM Hacks Disguises.`];
+		}
+		const gameType = ruleTable.valueRules.get('gametype') || this.format.gameType || 'singles';
+		problems.push(...moveOverrideProblems(dex, name, suffix, gameType));
+		return problems;
+	}
+
 	validateSet(set: PokemonSet, teamHas: AnyObject): string[] | null {
 		const format = this.format;
 		const dex = this.dex;
@@ -627,20 +642,35 @@ export class TeamValidator {
 		if (!isCustomHpAllowed && set.startHp !== undefined) {
 			problems.push(`${set.name || set.species} has a custom starting HP, which is only allowed in No Nerfs, Disguises, Statuses, or Custom Disguises formats.`);
 		}
-		for (const move of set.moves) {
-			const ppMatch = /(.*)\s+\((\d+|inf)(?:\/(\d+))?\)$/i.exec(move);
-			if (!ppMatch) continue;
-			const isInf = ppMatch[2].toLowerCase() === 'inf';
-			const ppUps = ppMatch[3] !== undefined ? Math.max(0, Math.min(3, parseInt(ppMatch[3]))) : 3;
-			const ppMove = dex.moves.get(ppMatch[1].trim());
+		const customStatsById = new Map<string, string>();
+		for (const [moveIndex, move] of set.moves.entries()) {
+			const suffix = splitMoveSuffix(move);
+			const statsId = dex.moves.get(suffix.name).id;
+			const statsText = suffix.overrides ? formatMoveOverrides(suffix.overrides).toLowerCase() : '';
+			if (statsId && customStatsById.has(statsId) && customStatsById.get(statsId) !== statsText) {
+				problems.push(`${set.name || set.species} has ${dex.moves.get(suffix.name).name} more than once with different custom move stats; give every copy the same stats.`);
+			}
+			if (statsId && !customStatsById.has(statsId)) customStatsById.set(statsId, statsText);
+			if (suffix.overrides || suffix.errors.length) {
+				const overrideProblems = this.validateMoveOverrides(set, suffix, ruleTable);
+				if (overrideProblems.length) {
+					problems.push(...overrideProblems);
+				} else {
+					set.moves[moveIndex] = joinMoveSuffix(suffix.name, suffix.ppText, suffix.overrides);
+				}
+			}
+			if (suffix.pp === undefined) continue;
+			const isInf = suffix.pp === 'inf';
+			const ppUps = suffix.ppUps !== undefined ? Math.max(0, Math.min(3, suffix.ppUps)) : 3;
+			const ppMove = dex.moves.get(suffix.name);
 			let naturalPP = ppMove.noPPBoosts ? ppMove.pp : ppMove.pp * (5 + ppUps) / 5;
 			if (dex.gen <= 2 && ppMove.pp === 40) naturalPP -= ppUps;
-			const isArbitrary = isInf || parseInt(ppMatch[2]) !== naturalPP;
+			const isArbitrary = isInf || suffix.pp !== naturalPP;
 			if (isArbitrary && !isArbitraryPPAllowed) {
 				problems.push(`${set.name || set.species} has a custom move PP for ${move}, which is only allowed in Disguises, Statuses, No Nerfs, or Custom Disguises formats.`);
-			} else if (isArbitrary && !isInf && dex.gen === 1 && parseInt(ppMatch[2]) > 63) {
+			} else if (isArbitrary && !isInf && dex.gen === 1 && (suffix.pp as number) > 63) {
 				problems.push(`${set.name || set.species}'s PP for ${move} exceeds the Gen 1 maximum of 63.`);
-			} else if (isArbitrary && !isBigPPAllowed && (isInf || parseInt(ppMatch[2]) > 255)) {
+			} else if (isArbitrary && !isBigPPAllowed && (isInf || (suffix.pp as number) > 255)) {
 				problems.push(`${set.name || set.species}'s PP for ${move} exceeds the maximum of 255 for this format.${isInf ? ` (Infinite PP requires a Gen 1/Gen 2 OM, No Nerfs, or Custom Disguises.)` : ``}`);
 			} else if (!isArbitrary && !isPPUpsAllowed) {
 				problems.push(`${set.name || set.species} has custom PP Ups for ${move}, which is only allowed in Hackmons OM formats.`);

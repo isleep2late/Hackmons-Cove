@@ -815,9 +815,9 @@ Storage.packTeam = function (team) {
 		buf += '|';
 		if (set.moves) for (var j = 0; j < set.moves.length; j++) {
 			var moveEntry = set.moves[j] || '';
-			var ppMatch = moveEntry.match(/^(.*?)\s*(\((?:\d+|inf)(?:\/\d+)?\))$/i);
-			var moveid = toID(ppMatch ? ppMatch[1] : moveEntry);
-			var ppSuffix = ppMatch ? ppMatch[2] : '';
+			var moveParts = MoveSuffix.split(moveEntry);
+			var moveid = toID(moveParts.name);
+			var ppSuffix = (moveParts.ppText + moveParts.overrideText).replace(/\s+/g, '');
 			if (j && !moveid) continue;
 			buf += (j ? ',' : '') + moveid + ppSuffix;
 			if (moveid.substr(0, 11) === 'hiddenpower' && moveid.length > 11) hasHP = true;
@@ -1119,8 +1119,9 @@ Storage.unpackTeam = function (buf) {
 		// moves
 		j = buf.indexOf('|', i);
 		set.moves = buf.substring(i, j).split(',').map(function (moveEntry) {
-			var ppMatch = moveEntry.match(/^(.*?)\s*(\((?:\d+|inf)(?:\/\d+)?\))$/i);
-			if (ppMatch) return Dex.moves.get(ppMatch[1]).name + ' ' + ppMatch[2];
+			var moveParts = MoveSuffix.split(moveEntry);
+			var moveTail = MoveSuffix.tail(moveEntry);
+			if (moveTail) return Dex.moves.get(moveParts.name).name + ' ' + moveTail;
 			return Dex.moves.get(moveEntry).name;
 		});
 		i = j + 1;
@@ -1560,9 +1561,9 @@ Storage.importTeam = function (buffer, teams) {
 			line = line.substr(1);
 			if (line.substr(0, 1) === ' ') line = line.substr(1);
 			if (!curSet.moves) curSet.moves = [];
-			if (line.substr(0, 14) === 'Hidden Power [') {
-				var hptype = line.substr(14, line.length - 15);
-				line = 'Hidden Power ' + hptype;
+			if (/^Hidden Power \[(?!\d+\])/.test(line) && line.indexOf(']') > 0) {
+				var hptype = line.substr(14, line.indexOf(']') - 14);
+				line = ('Hidden Power ' + hptype + ' ' + line.substr(line.indexOf(']') + 1).trim()).trim();
 				var type = Dex.types.get(hptype);
 				var hasIvs = false;
 				if (curSet.ivs) {
@@ -1759,8 +1760,9 @@ Storage.exportTeam = function (team, hidestats, shownature) {
 		}
 		if (curSet.moves) for (var j = 0; j < curSet.moves.length; j++) {
 			var move = curSet.moves[j];
-			if (move.substr(0, 13) === 'Hidden Power ') {
-				move = move.substr(0, 13) + '[' + move.substr(13) + ']';
+			if (move.substr(0, 13) === 'Hidden Power ' && move.charAt(13) !== '[') {
+				var hpTail = MoveSuffix.tail(move);
+				move = move.substr(0, 13) + '[' + MoveSuffix.strip(move).substr(13) + ']' + (hpTail ? ' ' + hpTail : '');
 			}
 			if (move) {
 				text += '- ' + move + "  \n";

@@ -275,7 +275,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onMoveFail(target, source, move) {
 			if (target.runImmunity('Fighting')) {
 				const damage = this.actions.getDamage(source, target, move, true);
-				if (typeof damage !== 'number') throw new Error("Couldn't get High Jump Kick recoil");
+				if (typeof damage !== 'number') return;
 				this.damage(this.clampIntRange(damage / 8, 1), source, source, move);
 			}
 		},
@@ -285,7 +285,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onMoveFail(target, source, move) {
 			if (target.runImmunity('Fighting')) {
 				const damage = this.actions.getDamage(source, target, move, true);
-				if (typeof damage !== 'number') throw new Error("Couldn't get Jump Kick recoil");
+				if (typeof damage !== 'number') return;
 				this.damage(this.clampIntRange(damage / 8, 1), source, source, move);
 			}
 		},

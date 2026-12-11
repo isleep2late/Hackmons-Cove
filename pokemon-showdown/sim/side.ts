@@ -82,6 +82,7 @@ export interface PokemonSwitchRequestData {
 	 * Move IDs for choosable moves. Also includes Hidden Power Type, Frustration/Return power.
 	 */
 	moves: ID[];
+	moveOverrides?: { [moveid: string]: AnyObject };
 	/** Permanent ability (the one applied on switch-in). */
 	baseAbility: ID;
 	item: ID;
@@ -800,7 +801,7 @@ export class Side {
 		}
 
 		// Mega evolution
-		const mixandmega = this.battle.format.mod === 'mixandmega';
+		const mixandmega = this.battle.format.mod.endsWith('mixandmega');
 		const mega = (event === 'mega');
 		const megax = (event === 'megax');
 		const megay = (event === 'megay');

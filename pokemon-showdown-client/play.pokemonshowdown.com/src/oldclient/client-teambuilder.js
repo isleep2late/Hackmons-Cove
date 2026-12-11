@@ -2909,7 +2909,7 @@
 				buf += ' <label style="display:inline-block;margin-left:8px">Parameter (0-255): <input type="number" name="enigmaparam" min="0" max="255" step="1" class="textbox" style="width:110px" value="' + (state.param === undefined ? '' : state.param) + '" placeholder="' + esc(state.placeholder) + '" /></label>';
 				buf += '<br /><small>' + esc(state.hint) + '</small>';
 			}
-			if (state.rules.gen3) buf += '<br /><small>Gen 3: every Enigma item on a team must have the same effect.</small>';
+			if (state.rules.oneRecord) buf += '<br /><small>Gen 3: every Enigma item on a team must have the same effect.</small>';
 			buf += '</div>';
 			return buf;
 		},
@@ -3225,7 +3225,7 @@
 					var hpType = '';
 					if (set.moves) {
 						for (var i = 0; i < set.moves.length; i++) {
-							var moveid = toID(set.moves[i]);
+							var moveid = toID(MoveSuffix.strip(set.moves[i] || ''));
 							if (moveid.slice(0, 11) === 'hiddenpower') {
 								hpType = moveid.slice(11);
 							}
@@ -3490,7 +3490,7 @@
 				if (set.evs[stat] !== val || natureChange) {
 					set.evs[stat] = val;
 					if (this.ignoreEVLimits) {
-						var evNum = supportsEVs ? 252 : supportsAVs ? 200 : 0;
+						var evNum = usesStatPoints ? 32 : supportsEVs ? 252 : supportsAVs ? 200 : 0;
 						if (set.evs['hp'] === undefined) set.evs['hp'] = evNum;
 						if (set.evs['atk'] === undefined) set.evs['atk'] = evNum;
 						if (set.evs['def'] === undefined) set.evs['def'] = evNum;
@@ -3584,7 +3584,7 @@
 			if (!set.moves || this.canHyperTrain(set)) return;
 			var hasHiddenPower = false;
 			for (var i = 0; i < set.moves.length; i++) {
-				if (toID(set.moves[i]).slice(0, 11) === 'hiddenpower') {
+				if (toID(MoveSuffix.strip(set.moves[i] || '')).slice(0, 11) === 'hiddenpower') {
 					hasHiddenPower = true;
 					break;
 				}
@@ -3619,7 +3619,7 @@
 			}
 			if (isSpaceWorldDex) return;
 			for (var i = 0; i < set.moves.length; i++) {
-				if (toID(set.moves[i]).slice(0, 11) === 'hiddenpower') {
+				if (toID(MoveSuffix.strip(set.moves[i] || '')).slice(0, 11) === 'hiddenpower') {
 					set.moves[i] = "Hidden Power " + hpType;
 					if (i < 4) this.$('input[name=move' + (i + 1) + ']').val("Hidden Power " + hpType);
 				}
@@ -3663,7 +3663,7 @@
 
 			if (!set.evs) set.evs = {};
 			if (this.ignoreEVLimits) {
-				var evNum = supportsEVs ? 252 : supportsAVs ? 200 : 0;
+				var evNum = usesStatPoints ? 32 : supportsEVs ? 252 : supportsAVs ? 200 : 0;
 				if (set.evs['hp'] === undefined) set.evs['hp'] = evNum;
 				if (set.evs['atk'] === undefined) set.evs['atk'] = evNum;
 				if (set.evs['def'] === undefined) set.evs['def'] = evNum;
@@ -3862,7 +3862,7 @@
 						if (!abid || abid === 'noability') continue;
 						if (BattleAbilities[abid].exists === false) continue;
 						if (BattleAbilities[abid].phnnOnly && !phCustomAbilitiesOk) continue;
-						if (abid === 'fogmachine' && this.curTeam.format !== 'gen9nonerfscustomdisguises') continue;
+						if (['fogmachine', 'petrichor', 'hellraiser', 'slog', 'wondrous', 'tricky', 'magical', 'pureintellect'].indexOf(abid) >= 0 && (this.curTeam.format.indexOf('customdisguises') < 0 || (abid === 'fogmachine' && this.curTeam.gen < 2))) continue;
 						if (BattleAbilities[abid].num < 0 && BattleAbilities[abid].num > -500 && !window.PhnnAllowCAP) continue;
 						var abilOptName = BattleAbilities[abid].name || abid;
 						if (abilOptName) abilityNames.push(abilOptName);
@@ -4005,7 +4005,7 @@
 					var mv = set.moves[m] || '';
 					var mpp = '';
 					var mppup = '3';
-					var pmatch = mv.match(/\((\d+|inf)(?:\/(\d+))?\)$/i);
+					var pmatch = MoveSuffix.split(mv).ppText.match(/\((\d+|inf)(?:\/(\d+))?\)$/i);
 					if (pmatch) {
 						mpp = pmatch[1].toLowerCase() === 'inf' ? 'inf' : pmatch[1];
 						if (pmatch[2]) mppup = pmatch[2];
@@ -4022,6 +4022,11 @@
 					buf += '<option value="2"' + (mppup === '2' ? ' selected="selected"' : '') + '>2</option>';
 					buf += '<option value="3"' + (mppup === '3' ? ' selected="selected"' : '') + '>3 (Max)</option>';
 					buf += '</select></div></div>';
+					if (this.customMoveStatsAllowed(ppFmt) && mv) {
+						buf += '<div class="formrow"><label class="formlabel" title="Any of [power] {Physical|Special|Status} <Type> @Target %accuracy, for example [80] {Special} <Fire> @Foe %90">Move ' + (m+1) + ' Stats:</label><div>';
+						buf += '<input type="text" name="move' + (m+1) + 'stats" placeholder="[80] {Special} <Fire> @Foe %90" value="' + BattleLog.escapeHTML(MoveSuffix.split(mv).overrideText) + '" class="textbox inputform" />';
+						buf += '</div></div>';
+					}
 				}
 			}
 
@@ -4031,6 +4036,11 @@
 			}
 
 			this.$chart.html(buf);
+		},
+		customMoveStatsAllowed: function (format) {
+			if (format === undefined) format = this.curTeam.format;
+			var id = String(format || '').split('@@@')[0];
+			return id.indexOf('customdisguises') >= 0 || RomHacks.isDisguises(format);
 		},
 		phnnDefaultLevel: function (format) {
 			if (format === undefined) format = this.curTeam.format;
@@ -4379,23 +4389,26 @@
 					}
 					if (!isNaN(mpp) && mpp > ppSaveMax) mpp = ppSaveMax;
 					var mppup = this.$chart.find('select[name=move' + (m+1) + 'ppups]').val() || '3';
-					var mv = set.moves[m] || '';
-					var pmatch = mv.match(/\((\d+|inf)(?:\/(\d+))?\)$/i);
-					if (pmatch) mv = mv.slice(0, pmatch.index).trim();
+					var mvParts = MoveSuffix.split(set.moves[m] || '');
+					var mv = mvParts.name;
+					var mvStatsInput = this.$chart.find('input[name=move' + (m+1) + 'stats]');
+					var mvStats = mvStatsInput.length ? MoveSuffix.split('Move ' + String(mvStatsInput.val() || '').trim()).overrideText : mvParts.overrideText;
+					if (!this.customMoveStatsAllowed(ppSaveFmt)) mvStats = '';
+					var mvTail = mvStats ? ' ' + mvStats : '';
 					if (!mv) {
 						continue;
 					} else if (mppInf) {
-						set.moves[m] = mv + ' (inf)';
+						set.moves[m] = mv + ' (inf)' + mvTail;
 					} else if (!isNaN(mpp) && mpp > 0) {
-						set.moves[m] = mv + ' (' + mpp + '/' + mppup + ')';
+						set.moves[m] = mv + ' (' + mpp + '/' + mppup + ')' + mvTail;
 					} else if (mppup !== '3') {
 						var ppMoveData = this.curTeam.dex.moves.get(mv);
 						var naturalPP = ppMoveData && ppMoveData.pp ? (ppMoveData.noPPBoosts ? ppMoveData.pp : ppMoveData.pp * (5 + (+mppup)) / 5) : 0;
 						if (this.curTeam.gen <= 2 && ppMoveData && ppMoveData.pp === 40) naturalPP -= (+mppup);
-						if (naturalPP > 0) set.moves[m] = mv + ' (' + naturalPP + '/' + mppup + ')';
-						else set.moves[m] = mv;
+						if (naturalPP > 0) set.moves[m] = mv + ' (' + naturalPP + '/' + mppup + ')' + mvTail;
+						else set.moves[m] = mv + mvTail;
 					} else {
-						set.moves[m] = mv;
+						set.moves[m] = mv + mvTail;
 					}
 				}
 			}
@@ -4564,10 +4577,10 @@
 			var rawValue = e.currentTarget.value;
 			var ppSuffix = '';
 			if (name === 'move1' || name === 'move2' || name === 'move3' || name === 'move4') {
-				var ppMatch = rawValue.match(/\s*(\((\d+|inf)(?:\/(\d+))?\))\s*$/i);
-				if (ppMatch) {
-					ppSuffix = ' ' + ppMatch[1];
-					rawValue = rawValue.slice(0, ppMatch.index);
+				var moveTail = MoveSuffix.tail(rawValue);
+				if (moveTail) {
+					ppSuffix = ' ' + moveTail;
+					rawValue = MoveSuffix.strip(rawValue);
 				}
 			}
 			var id = toID(rawValue);

@@ -9,6 +9,7 @@ import { State } from './state';
 import { toID } from './dex';
 import { isCustomDisguisesFormat } from './romhack-formats';
 import { baseItemId } from './enigma';
+import { splitMoveSuffix } from './move-suffix';
 import type { DynamaxOptions, MoveRequestData, PokemonMoveRequestData, PokemonSwitchRequestData } from './side';
 
 /** A Pokemon's move slot. */
@@ -384,19 +385,19 @@ export class Pokemon {
 			let customPpUps: number | undefined = undefined;
 			let infinitePP = false;
 
-			const match = /(.*)\s+\((\d+|inf)(?:\/(\d+))?\)$/i.exec(moveStr);
-			if (match) {
-				moveid = match[1].trim();
-				if (match[2].toLowerCase() === 'inf') {
+			const suffix = splitMoveSuffix(moveStr);
+			moveid = suffix.name;
+			if (suffix.pp !== undefined) {
+				if (suffix.pp === 'inf') {
 					if (bigPP) {
 						infinitePP = true;
 					} else {
 						customPP = 255;
 					}
 				} else {
-					customPP = this.battle.clampIntRange(parseInt(match[2]), 1, this.battle.gen === 1 ? 63 : bigPP ? 65535 : 255);
+					customPP = this.battle.clampIntRange(suffix.pp, 1, this.battle.gen === 1 ? 63 : bigPP ? 65535 : 255);
 				}
-				if (match[3] !== undefined) customPpUps = parseInt(match[3]);
+				if (suffix.ppUps !== undefined) customPpUps = suffix.ppUps;
 			}
 
 			let move = this.battle.dex.moves.get(moveid);
@@ -413,7 +414,7 @@ export class Pokemon {
 				id: move.id,
 				pp: basePP,
 				maxpp: maxPP,
-				target: move.target,
+				target: suffix.overrides?.target || move.target,
 				disabled: false,
 				disabledSource: '',
 				used: false,
@@ -1250,6 +1251,20 @@ export class Pokemon {
 		return data;
 	}
 
+	getMoveOverrideTable() {
+		if (this.transformed || !this.battle.ruleTable.has('custommovestats')) return null;
+		let table: { [moveid: string]: AnyObject } | null = null;
+		for (const raw of this.set.moves || []) {
+			const suffix = splitMoveSuffix(raw);
+			if (!suffix.overrides) continue;
+			const id = this.battle.dex.moves.get(suffix.name).id;
+			if (!id) continue;
+			if (!table) table = {};
+			table[id.startsWith('hiddenpower') ? 'hiddenpower' : id] = suffix.overrides;
+		}
+		return table;
+	}
+
 	getSwitchRequestData(forAlly?: boolean): PokemonSwitchRequestData {
 		const entry: PokemonSwitchRequestData = {
 			ident: this.fullname,
@@ -1277,6 +1292,8 @@ export class Pokemon {
 			item: this.item,
 			pokeball: this.pokeball,
 		};
+		const moveOverrides = this.getMoveOverrideTable();
+		if (moveOverrides) entry.moveOverrides = moveOverrides;
 		if (this.battle.gen > 6) entry.ability = this.ability;
 		if (this.battle.gen >= 9) {
 			entry.commanding = !!this.volatiles['commanding'] && !this.fainted;

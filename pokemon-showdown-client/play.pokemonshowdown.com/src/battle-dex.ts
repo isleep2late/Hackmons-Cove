@@ -568,8 +568,119 @@ const GLITCH_SPRITE_SIZES: {[id: string]: number} = {
 
 type EnigmaParsed = { id: string, base: string, param?: number, preset?: boolean };
 
+export interface MoveSuffixParts {
+	name: string;
+	ppText: string;
+	overrideText: string;
+	overrides: {
+		basePower?: number, category?: string, type?: string, target?: string, accuracy?: number | true,
+	} | null;
+}
+
+export const MoveSuffix = new class {
+	targetNames: { [k: string]: string } = {
+		self: 'self', foe: 'normal', ally: 'adjacentAlly', all: 'allAdjacent', foes: 'allAdjacentFoes',
+		longfoe: 'any', longally: 'adjacentAllyOrSelf', longall: 'all', longfoes: 'foeSide',
+		allyside: 'allySide', foeside: 'foeSide', normal: 'normal', any: 'any', adjacentally: 'adjacentAlly',
+		adjacentallyorself: 'adjacentAllyOrSelf', adjacentfoe: 'adjacentFoe', alladjacent: 'allAdjacent',
+		alladjacentfoes: 'allAdjacentFoes', allies: 'allies', randomnormal: 'randomNormal', scripted: 'scripted',
+	};
+	targetLabels: { [k: string]: string } = {
+		self: 'Self', normal: 'Foe', adjacentAlly: 'Ally', allAdjacent: 'All', allAdjacentFoes: 'Foes',
+		any: 'LongFoe', adjacentAllyOrSelf: 'LongAlly', all: 'LongAll', foeSide: 'FoeSide', allySide: 'AllySide',
+		adjacentFoe: 'AdjacentFoe', allies: 'Allies', randomNormal: 'RandomNormal', scripted: 'Scripted',
+	};
+	groupRE = /\s*(\((?:\d+|inf)(?:\/\d+)?\)|\[\d+\]|\{[A-Za-z]+\}|<[^<>,|]+>|@[A-Za-z]+|%(?:\d+|always))\s*$/i;
+	split(raw: string): MoveSuffixParts {
+		let rest = String(raw ?? '');
+		const groups: string[] = [];
+		for (let i = 0; i < 8; i++) {
+			const m = this.groupRE.exec(rest);
+			if (!m || m.index === 0) break;
+			groups.unshift(m[1]);
+			rest = rest.slice(0, m.index);
+		}
+		const name = rest.trim();
+		if (!name) return { name: String(raw ?? '').trim(), ppText: '', overrideText: '', overrides: null };
+		let ppText = '';
+		const o: NonNullable<MoveSuffixParts['overrides']> = {};
+		for (const g of groups) {
+			const kind = g.charAt(0);
+			const body = g.slice(1, kind === '@' || kind === '%' ? undefined : -1);
+			if (kind === '(') {
+				ppText = g;
+			} else if (kind === '[') {
+				o.basePower = parseInt(body);
+			} else if (kind === '{') {
+				const cat = body.charAt(0).toUpperCase() + body.slice(1).toLowerCase();
+				if (['Physical', 'Special', 'Status'].includes(cat)) o.category = cat;
+			} else if (kind === '<') {
+				const type = body.trim();
+				o.type = type.charAt(0).toUpperCase() + type.slice(1).toLowerCase();
+				if (type === '???') o.type = '???';
+			} else if (kind === '@') {
+				const target = this.targetNames[body.toLowerCase().replace(/[^a-z]+/g, '')];
+				if (target) o.target = target;
+			} else if (kind === '%') {
+				o.accuracy = body.toLowerCase() === 'always' ? true : parseInt(body);
+			}
+		}
+		const overrides = Object.keys(o).length ? o : null;
+		return { name, ppText, overrideText: this.format(overrides), overrides };
+	}
+	format(o: MoveSuffixParts['overrides']) {
+		if (!o) return '';
+		const parts: string[] = [];
+		if (o.basePower !== undefined) parts.push(`[${o.basePower}]`);
+		if (o.category) parts.push(`{${o.category}}`);
+		if (o.type) parts.push(`<${o.type}>`);
+		if (o.target) parts.push(`@${this.targetLabels[o.target] || o.target}`);
+		if (o.accuracy !== undefined) parts.push(`%${o.accuracy === true ? 'always' : o.accuracy}`);
+		return parts.join(' ');
+	}
+	strip(raw: string) {
+		return this.split(raw).name;
+	}
+	tail(raw: string) {
+		const parts = this.split(raw);
+		return [parts.ppText, parts.overrideText].filter(Boolean).join(' ');
+	}
+	join(name: string, ppText: string, overrideText: string) {
+		return [name, ppText, overrideText].filter(Boolean).join(' ');
+	}
+	apply<T extends { [k: string]: any }>(move: T, o: MoveSuffixParts['overrides']): T {
+		if (!o) return move;
+		const out: any = { ...move };
+		if (o.type) out.type = o.type;
+		if (o.category) out.category = o.category;
+		if (o.basePower !== undefined) out.basePower = o.basePower;
+		if (o.accuracy !== undefined) out.accuracy = o.accuracy;
+		if (o.target) out.target = o.target;
+		out.customOverrides = o;
+		if (o.basePower === undefined && o.category === undefined) return out;
+		if (out.category === 'Status') {
+			if (move.category !== 'Status') out.zMove = { boost: { atk: 1 } };
+		} else if (out.basePower > 0) {
+			out.basePowerCallback = false;
+			const bp = out.basePower;
+			out.zMove = { basePower: bp <= 55 ? 100 : bp <= 65 ? 120 : bp <= 75 ? 140 : bp <= 85 ? 160 :
+				bp <= 95 ? 175 : bp <= 100 ? 180 : bp <= 110 ? 185 : bp <= 125 ? 190 : bp <= 130 ? 195 : 200 };
+			const weak = out.type === 'Fighting' || out.type === 'Poison';
+			out.maxMove = { basePower: weak ?
+				(bp <= 40 ? 70 : bp <= 50 ? 75 : bp <= 60 ? 80 : bp <= 70 ? 85 : bp <= 100 ? 90 : bp <= 140 ? 95 : 100) :
+				(bp <= 40 ? 90 : bp <= 50 ? 100 : bp <= 60 ? 110 : bp <= 70 ? 120 : bp <= 100 ? 130 : bp <= 140 ? 140 : 150) };
+		}
+		return out;
+	}
+};
+
 export const Enigma = new class {
-	readonly formats = ['gen3bhaaa', 'gen9nonerfsstandard', 'gen9nonerfsextended', 'gen9nonerfscustomdisguises'];
+	readonly formats = [
+		'gen3bhaaa', 'gen9nonerfsstandard', 'gen9nonerfsextended', 'gen9nonerfscustomdisguises',
+		'gen9championscustomdisguises', 'gen9customdisguises', 'gen8customdisguises', 'gen8bdspcustomdisguises',
+		'gen7customdisguises', 'gen7letsgocustomdisguises', 'gen6customdisguises', 'gen5customdisguises',
+		'gen4customdisguises', 'gen3customdisguises',
+	];
 	readonly excludedIds: { [id: string]: string } = {
 		mail: 'has no held effect',
 		rustedsword: 'is tied to a forme change',
@@ -776,7 +887,7 @@ export const Enigma = new class {
 	rules(formatid: string | null | undefined) {
 		const id = toID((formatid || '').split('@@@')[0]);
 		const enabled = this.formats.includes(id);
-		return { enabled, gen3: enabled && id === 'gen3bhaaa', params: enabled };
+		return { enabled, gen3: enabled && id.startsWith('gen3'), oneRecord: enabled && id === 'gen3bhaaa', params: enabled };
 	}
 	ineligible(base: Item | null | undefined, formatid: string | null | undefined): string {
 		const rules = this.rules(formatid);
@@ -1084,9 +1195,7 @@ export const Dex = new class implements ModdedDex {
 				// TODO: don't accept Moves here
 				return nameOrMove;
 			}
-			let name = nameOrMove || '';
-			const ppMatch = /(.*)\s+\((\d+|inf)(?:\/(\d+))?\)$/i.exec(name);
-			if (ppMatch) name = ppMatch[1];
+			let name = MoveSuffix.strip(nameOrMove || '');
 			let id = toID(name);
 			if (window.BattleAliases && id in BattleAliases) {
 				name = BattleAliases[id];
@@ -2167,8 +2276,7 @@ class ModdedDex {
 	};
 	moves = {
 		get: (name: string): Move => {
-			const ppMatch = /(.*)\s+\((\d+|inf)(?:\/(\d+))?\)$/i.exec(name);
-			if (ppMatch) name = ppMatch[1];
+			name = MoveSuffix.strip(name);
 			let id = toID(name);
 			if (window.BattleAliases && id in BattleAliases) {
 				name = BattleAliases[id];
@@ -2813,7 +2921,7 @@ export const RomHacks = new class {
 	disguiseExtraKeys = ['phType', 'disguise', 'startStatus', 'phAbilities', 'phItems', 'phStats', 'phBaseStats'];
 	setExtras(set: any, maxLevel: number, remove?: boolean) {
 		const moves: string[] = set.moves || [];
-		const plain = moves.slice(0, 4).map(name => String(name).replace(/\s*\((?:\d+|inf)(?:\/\d+)?\)$/i, ''));
+		const plain = moves.slice(0, 4).map(name => MoveSuffix.strip(String(name)));
 		const extra = this.disguiseExtraKeys.some(key => set[key]) || set.startHp !== undefined || moves.length > 4 ||
 			plain.some((name, i) => name !== moves[i]) || (set.level || 100) > maxLevel;
 		if (!extra || !remove) return extra;
@@ -3282,6 +3390,7 @@ export const RomHacks = new class {
 if (typeof window !== 'undefined') {
 	window.RomHacksOutgoing = (message: string) => RomHacks.outgoing(message);
 	window.RomHacks = RomHacks;
+	window.MoveSuffix = MoveSuffix;
 }
 if (typeof require === 'function') {
 	// in Node

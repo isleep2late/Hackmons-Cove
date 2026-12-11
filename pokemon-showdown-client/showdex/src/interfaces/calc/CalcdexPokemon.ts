@@ -642,6 +642,8 @@ export interface CalcdexPokemon extends CalcdexLeanPokemon {
 
   phnnSwStreaks?: { furyCutter: number; rollout: number };
 
+  phnnMoveStats?: Partial<Record<MoveName, { basePower?: number; category?: string; type?: string; target?: string; accuracy?: number | true }>>;
+
   /**
    * Whether to show editing controls for overriding moves.
    *

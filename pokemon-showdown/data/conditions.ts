@@ -963,4 +963,42 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 			return bp;
 		},
 	},
+	fog: {
+		name: 'Fog',
+		effectType: 'Weather',
+		duration: 5,
+		durationCallback(source, effect) {
+			if (source?.hasItem('hazyrock')) {
+				return 8;
+			}
+			return 5;
+		},
+		onFieldStart(field, source, effect) {
+			if (effect?.effectType === 'Ability') {
+				this.effectState.duration = 0;
+				this.add('-weather', 'Fog', '[from] ability: ' + effect.name, `[of] ${source}`);
+			} else {
+				this.add('-weather', 'Fog');
+			}
+		},
+		onModifyAccuracy(accuracy) {
+			if (typeof accuracy !== 'number') return;
+			return this.chainModify([3, 5]);
+		},
+		onModifyMove(move, pokemon) {
+			if (move.id !== 'weatherball' || pokemon.effectiveWeather() !== 'fog') return;
+			move.basePower = this.dex.moves.get('weatherball').basePower * 2;
+		},
+		onAfterMove(source, target, move) {
+			if (move.id === 'defog' && this.field.weather === 'fog') this.field.clearWeather();
+		},
+		onFieldResidualOrder: 1,
+		onFieldResidual() {
+			this.add('-weather', 'Fog', '[upkeep]');
+			this.eachEvent('Weather');
+		},
+		onFieldEnd() {
+			this.add('-weather', 'none');
+		},
+	},
 };

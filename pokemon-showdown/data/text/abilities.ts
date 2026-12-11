@@ -2403,4 +2403,44 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 
 		activate: "  {POKEMON} extends {MOVE} by 2 turns!",
 	},
+	fogmachine: {
+		name: "Fog Machine",
+		desc: "On switch-in, this Pokemon summons Fog, which multiplies the accuracy of every move that can miss, except OHKO moves, by 3/5. The fog does not end on its own, like the other weather abilities in No Nerfs. Custom Disguises only.",
+		shortDesc: "On switch-in, this Pokemon summons permanent Fog.",
+	},
+	petrichor: {
+		name: "Petrichor",
+		desc: "On switch-in, a rainbow appears on this Pokemon's side, as when Fire Pledge and Water Pledge are combined: the chance of each secondary effect of its side's moves is doubled, stacking with Serene Grace. The rainbow does not end on its own, like the weather abilities in No Nerfs. Custom Disguises only.",
+		shortDesc: "On switch-in, sets a permanent rainbow on this Pokemon's side.",
+	},
+	hellraiser: {
+		name: "Hell Raiser",
+		desc: "On switch-in, a sea of fire surrounds the opposing side, as when Fire Pledge and Grass Pledge are combined: each opposing Pokemon that is not Fire type loses 1/8 of its maximum HP at the end of each turn. The sea of fire does not end on its own, like the weather abilities in No Nerfs. Custom Disguises only.",
+		shortDesc: "On switch-in, sets a permanent sea of fire on the foe's side.",
+	},
+	slog: {
+		name: "Slog",
+		desc: "On switch-in, a swamp surrounds the opposing side, as when Grass Pledge and Water Pledge are combined: the Speed of each opposing Pokemon is multiplied by 0.25. The swamp does not end on its own, like the weather abilities in No Nerfs. Custom Disguises only.",
+		shortDesc: "On switch-in, sets a permanent swamp on the foe's side.",
+	},
+	wondrous: {
+		name: "Wondrous",
+		desc: "On switch-in, this Pokemon sets Wonder Room for 5 turns, as if it had used the move. If Wonder Room is already in effect, nothing happens, so the ability never ends it. Floor Tile makes it last 8 turns and Infinity Extender makes it permanent. Custom Disguises only.",
+		shortDesc: "On switch-in, sets Wonder Room for 5 turns unless it is already up.",
+	},
+	tricky: {
+		name: "Tricky",
+		desc: "On switch-in, this Pokemon sets Trick Room for 5 turns, as if it had used the move. If Trick Room is already in effect, nothing happens, so the ability never reverses it. Floor Tile makes it last 8 turns and Infinity Extender makes it permanent. Custom Disguises only.",
+		shortDesc: "On switch-in, sets Trick Room for 5 turns unless it is already up.",
+	},
+	magical: {
+		name: "Magical",
+		desc: "On switch-in, this Pokemon sets Magic Room for 5 turns, as if it had used the move. If Magic Room is already in effect, nothing happens, so the ability never ends it. Floor Tile makes it last 8 turns and Infinity Extender makes it permanent, although Magic Room suppresses the holder's own item once it is up. Custom Disguises only.",
+		shortDesc: "On switch-in, sets Magic Room for 5 turns unless it is already up.",
+	},
+	pureintellect: {
+		name: "Pure Intellect",
+		desc: "This Pokemon's Special Attack is doubled. The special counterpart of Huge Power and Pure Power. Custom Disguises only.",
+		shortDesc: "This Pokemon's Special Attack is doubled.",
+	},
 };

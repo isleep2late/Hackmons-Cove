@@ -8,7 +8,7 @@
 
 import preact from "../js/lib/preact";
 import { type Team, Config, PS } from "./client-main";
-import { Dex, type ModdedDex, RomHacks, toID, type ID, PSUtils, TL } from "./battle-dex";
+import { Dex, MoveSuffix, type ModdedDex, RomHacks, toID, type ID, PSUtils, TL } from "./battle-dex";
 import { Teams } from './battle-teams';
 import { DexSearch, type SearchRow, type SearchType } from "./battle-dex-search";
 import { PSSearchResults } from "./battle-searchresults";
@@ -213,7 +213,7 @@ export class TeamEditorState extends PSModel {
 		const start = typeIndex >= 0 ? typeIndex : 0;
 		const end = typeIndex >= 0 ? typeIndex + 1 : Math.max(set.moves.length, 4);
 		for (let i = start; i < end; i++) {
-			out.push(['move', `_${i + 1}_${toID(set.moves[i] || '')}` as ID]);
+			out.push(['move', `_${i + 1}_${toID(MoveSuffix.strip(set.moves[i] || ''))}` as ID]);
 		}
 		return out;
 	}
@@ -476,7 +476,7 @@ export class TeamEditorState extends PSModel {
 		if (this.dex.modid === 'gen2spaceworld') return false;
 		if (this.gen > 7) return false;
 		for (const move of set.moves) {
-			const moveid = toID(move);
+			const moveid = toID(MoveSuffix.strip(move));
 			if (moveid.startsWith('hiddenpower')) return true;
 			if (moveid === 'transform') return true;
 		}
@@ -486,7 +486,7 @@ export class TeamEditorState extends PSModel {
 	getHPMove(set: Dex.PokemonSet): Dex.TypeName | null {
 		if (set.moves) {
 			for (const move of set.moves) {
-				const moveid = toID(move);
+				const moveid = toID(MoveSuffix.strip(move));
 				if (moveid.startsWith('hiddenpower')) {
 					return moveid.charAt(11).toUpperCase() + moveid.slice(12) as Dex.TypeName;
 				}
@@ -4279,7 +4279,7 @@ class EnigmaItemForm extends preact.Component<{
 				/></label>
 				<br /><small>{state.hint}</small>
 			</>}
-			{state.rules.gen3 && <><br /><small>Gen 3: every Enigma item on a team must have the same effect.</small></>}
+			{state.rules.oneRecord && <><br /><small>Gen 3: every Enigma item on a team must have the same effect.</small></>}
 		</div>;
 	}
 }

@@ -6074,4 +6074,113 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 		rating: 3,
 		num: -3,
 	},
+	fogmachine: {
+		isNonstandard: "Custom",
+		onStart(source) {
+			this.field.setWeather('fog');
+		},
+		flags: {},
+		name: "Fog Machine",
+		rating: 3,
+		num: 0,
+		gen: 3,
+	},
+	petrichor: {
+		isNonstandard: "Custom",
+		onStart(pokemon) {
+			this.add('-ability', pokemon, 'Petrichor');
+			pokemon.side.addSideCondition('waterpledge', pokemon);
+			const state = pokemon.side.sideConditions['waterpledge'];
+			if (state) state.duration = 0;
+		},
+		flags: {},
+		name: "Petrichor",
+		rating: 3,
+		num: 0,
+		gen: 3,
+	},
+	hellraiser: {
+		isNonstandard: "Custom",
+		onStart(pokemon) {
+			this.add('-ability', pokemon, 'Hell Raiser');
+			for (const side of pokemon.side.foeSidesWithConditions()) {
+				side.addSideCondition('firepledge', pokemon);
+				const state = side.sideConditions['firepledge'];
+				if (state) state.duration = 0;
+			}
+		},
+		flags: {},
+		name: "Hell Raiser",
+		rating: 3,
+		num: 0,
+		gen: 3,
+	},
+	slog: {
+		isNonstandard: "Custom",
+		onStart(pokemon) {
+			this.add('-ability', pokemon, 'Slog');
+			for (const side of pokemon.side.foeSidesWithConditions()) {
+				side.addSideCondition('grasspledge', pokemon);
+				const state = side.sideConditions['grasspledge'];
+				if (state) state.duration = 0;
+			}
+		},
+		flags: {},
+		name: "Slog",
+		rating: 3,
+		num: 0,
+		gen: 3,
+	},
+	wondrous: {
+		isNonstandard: "Custom",
+		onStart(pokemon) {
+			if (this.field.getPseudoWeather('wonderroom')) return;
+			this.add('-ability', pokemon, 'Wondrous');
+			this.field.addPseudoWeather('wonderroom', pokemon);
+		},
+		flags: {},
+		name: "Wondrous",
+		rating: 2,
+		num: 0,
+		gen: 3,
+	},
+	tricky: {
+		isNonstandard: "Custom",
+		onStart(pokemon) {
+			if (this.field.getPseudoWeather('trickroom')) return;
+			this.add('-ability', pokemon, 'Tricky');
+			this.field.addPseudoWeather('trickroom', pokemon);
+		},
+		flags: {},
+		name: "Tricky",
+		rating: 3,
+		num: 0,
+		gen: 3,
+	},
+	magical: {
+		isNonstandard: "Custom",
+		onStart(pokemon) {
+			if (this.field.getPseudoWeather('magicroom')) return;
+			this.add('-ability', pokemon, 'Magical');
+			this.field.addPseudoWeather('magicroom', pokemon);
+		},
+		flags: {},
+		name: "Magical",
+		rating: 2,
+		num: 0,
+		gen: 3,
+	},
+	pureintellect: {
+		isNonstandard: "Custom",
+		onModifySpAPriority: 5,
+		onModifySpA(spa) {
+			return this.chainModify(2);
+		},
+		flags: {},
+		name: "Pure Intellect",
+		rating: 5,
+		num: 0,
+		gen: 3,
+	},
+
 };

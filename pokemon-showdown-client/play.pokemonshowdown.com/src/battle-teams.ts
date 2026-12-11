@@ -1,4 +1,4 @@
-import { Dex, toID, type ModdedDex } from "./battle-dex";
+import { Dex, MoveSuffix, toID, type ModdedDex } from "./battle-dex";
 import { BattleNatures, BattleStatNames, BattleStatIDs, type StatNameExceptHP, type ID } from "./battle-dex-data";
 
 export declare namespace Teams {
@@ -98,7 +98,10 @@ export const Teams = new class {
 			buf += `|${this.packName(set.ability || 'No Ability')}`;
 
 			// moves
-			buf += '|' + set.moves.map(this.packName).join(',');
+			buf += '|' + set.moves.map(move => {
+				const parts = MoveSuffix.split(move);
+				return this.packName(parts.name) + (parts.ppText + parts.overrideText).replace(/\s+/g, '');
+			}).join(',');
 
 			// nature
 			buf += `|${set.nature || ''}`;
@@ -234,9 +237,10 @@ export const Teams = new class {
 
 			// moves
 			j = buf.indexOf('|', i);
-			set.moves = buf.substring(i, j).split(',').map(
-				moveid => Dex.moves.get(moveid).name
-			);
+			set.moves = buf.substring(i, j).split(',').map(moveid => {
+				const tail = MoveSuffix.tail(moveid);
+				return Dex.moves.get(moveid).name + (tail ? ' ' + tail : '');
+			});
 			i = j + 1;
 
 			// nature
@@ -440,10 +444,9 @@ export const Teams = new class {
 		if (newFormat) {
 			if (set.moves) {
 				for (let move of set.moves) {
-					if (move.startsWith('Hidden Power ')) {
-						const hpType = move.slice(13);
-						move = move.slice(0, 13);
-						move = `${move}[${hpType}]`;
+					if (move.startsWith('Hidden Power ') && move.charAt(13) !== '[') {
+						const tail = MoveSuffix.tail(move);
+						move = `Hidden Power [${MoveSuffix.strip(move).slice(13)}]${tail ? ' ' + tail : ''}`;
 					}
 					text += `- ${move || ''}\n`;
 				}
@@ -517,10 +520,9 @@ export const Teams = new class {
 
 		if (!newFormat) {
 			for (let move of set.moves || []) {
-				if (move.startsWith('Hidden Power ')) {
-					const hpType = move.slice(13);
-					move = move.slice(0, 13);
-					move = !newFormat ? `${move}[${hpType}]` : `${move}${hpType}`;
+				if (move.startsWith('Hidden Power ') && move.charAt(13) !== '[') {
+					const tail = MoveSuffix.tail(move);
+					move = `Hidden Power [${MoveSuffix.strip(move).slice(13)}]${tail ? ' ' + tail : ''}`;
 				}
 				text += `- ${move}\n`;
 			}
@@ -685,10 +687,10 @@ export const Teams = new class {
 		} else if (line.startsWith('-') || line.startsWith('~') || line.startsWith('Move:')) {
 			if (line.startsWith('Move:')) line = line.slice(4);
 			line = line.slice(line.charAt(1) === ' ' ? 2 : 1);
-			if (line.startsWith('Hidden Power [')) {
+			if (/^Hidden Power \[(?!\d+\])/.test(line)) {
 				let hpType = line.slice(14, line.indexOf(']')) as Dex.TypeName;
 				if (hpType.includes(']') || hpType.includes('[')) hpType = '' as any;
-				line = 'Hidden Power ' + hpType;
+				line = ('Hidden Power ' + hpType + ' ' + line.slice(line.indexOf(']') + 1).trim()).trim();
 				set.hpType = hpType;
 			}
 			if (line === 'Frustration' && set.happiness === undefined) {

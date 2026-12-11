@@ -1,3 +1,4 @@
+import { addZStatusMoves } from '../../../sim/z-status-moves';
 const PHNN_SHADOW_MOVE_IDS = ['shadowrush', 'shadowblast', 'shadowblitz', 'shadowbreak', 'shadowend', 'shadowbolt', 'shadowchill', 'shadowfire', 'shadowstorm', 'shadowwave', 'shadowrave', 'shadowdown', 'shadowmist', 'shadowpanic', 'shadowhold', 'shadowhalf', 'shadowshed', 'shadowsky'];
 function phnnIsShadowMon(target: any): boolean {
 	if (!target) return false;
@@ -47,7 +48,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			delete flags.nosketch;
 			this.modData('Moves', id).flags = flags;
 		}
-
+		addZStatusMoves(this);
 	},
 
 	spreadDamage(damage: any, targetArray: any = null, source: any = null, effect: any = null, instafaint = false) {
