@@ -1038,8 +1038,7 @@ var SETDEX_SM = {
   },
   "Starmie": {
     "UU Offensive": {"ability":"Analytic","item":"Life Orb","nature":"Timid","evs":{"sa":252,"sd":4,"sp":252},"moves":["Hydro Pump","Ice Beam","Psyshock","Rapid Spin"]},
-    "UU Bulky Spinner": {"ability":"Natural Cure","item":"Leftovers","nature":"Timid","evs":{"hp":252,"sa":4,"sp":252},"moves":["Scald","Toxic","Recover","Rapid Spin"]},
-    "OU Showdown Usage": {"ability":"Natural Cure","item":"Leftovers","nature":"Timid","evs":{"hp":252,"sa":4,"sp":252},"moves":["Rapid Spin","Scald","Recover","Ice Beam"]}
+    "UU Bulky Spinner": {"ability":"Natural Cure","item":"Leftovers","nature":"Timid","evs":{"hp":252,"sa":4,"sp":252},"moves":["Scald","Toxic","Recover","Rapid Spin"]}
   },
   "Mr. Mime": {
     "PU Nasty Plot": {"ability":"Soundproof","item":"Fightinium Z","nature":"Timid","evs":{"sa":252,"sd":4,"sp":252},"moves":["Nasty Plot","Dazzling Gleam","Focus Blast","Psyshock"]},
@@ -1490,6 +1489,7 @@ var SETDEX_SM = {
     "UU Bulky Swords Dance": {"ability":"Technician","item":"Buginium Z","nature":"Adamant","evs":{"hp":248,"at":16,"df":144,"sd":96,"sp":4},"moves":["U-turn","Bullet Punch","Swords Dance","Roost"]},
     "UU Offensive Swords Dance": {"ability":"Technician","item":"Fightinium Z","nature":"Adamant","evs":{"hp":252,"at":204,"df":48,"sp":4},"moves":["Bullet Punch","Superpower","Roost","Swords Dance"]},
     "UU Choice Scarf": {"ability":"Technician","item":"Choice Scarf","nature":"Jolly","evs":{"hp":40,"at":252,"sp":216},"moves":["U-turn","Bullet Punch","Pursuit","Superpower"]},
+    "UU Assault Vest": {"ability":"Technician","item":"Assault Vest","nature":"Adamant","evs":{"hp":112,"at":252,"sd":120,"sp":24},"moves":["Bullet Punch","U-turn","Superpower","Pursuit"]},
     "Doubles OU Bulky Attacker": {"ability":"Light Metal","item":"Scizorite","nature":"Adamant","evs":{"hp":252,"at":136,"sd":36,"sp":84},"moves":["Bullet Punch","Bug Bite","Swords Dance","Protect"]},
     "Battle Spot Singles Swords Dance": {"level":50,"ability":"Technician","item":"Scizorite","nature":"Adamant","evs":{"hp":252,"at":116,"df":20,"sd":116,"sp":4},"moves":["Swords Dance","Bullet Punch","U-turn","Roost"]},
     "Monotype Offensive Swords Dance (Bug)": {"ability":"Light Metal","item":"Scizorite","nature":"Adamant","evs":{"at":252,"df":4,"sp":252},"moves":["Swords Dance","Bullet Punch","Bug Bite","Superpower"]},
@@ -2411,7 +2411,7 @@ var SETDEX_SM = {
     "1v1 Mon of Steel (Stall)": {"ability":"Clear Body","item":"Leftovers","nature":"Calm","evs":{"hp":248,"df":172,"sd":88},"moves":["Amnesia","Iron Defense","Rest","Seismic Toss"]}
   },
   "Latias": {
-    "OU Utility": {"ability":"Levitate","item":"Latiasite","nature":"Timid","evs":{"hp":248,"df":8,"sp":252},"moves":["Ice Beam","Hidden Power Ground","Thunder Wave","Roost"]},
+    "OU Utility": {"ability":"Levitate","item":"Latiasite","nature":"Timid","evs":{"hp":248,"df":8,"sp":252},"moves":["Ice Beam","Thunder","Thunder Wave","Roost"]},
     "OU Calm Mind": {"ability":"Levitate","item":"Latiasite","nature":"Timid","evs":{"hp":248,"df":8,"sp":252},"moves":["Calm Mind","Stored Power","Ice Beam","Roost"]},
     "Ubers Support": {"ability":"Levitate","item":"Latiasite","nature":"Timid","ivs":{"at":0},"evs":{"hp":252,"df":76,"sd":4,"sp":176},"moves":["Defog","Toxic","Healing Wish","Draco Meteor"]},
     "UU Calm Mind": {"ability":"Levitate","item":"Dragonium Z","nature":"Timid","evs":{"sa":252,"sd":4,"sp":252},"moves":["Calm Mind","Draco Meteor","Psyshock","Roost"]},
@@ -2433,7 +2433,7 @@ var SETDEX_SM = {
     "CAP Showdown Usage": {"ability":"Levitate","item":"Latiasite","nature":"Timid","evs":{"hp":252,"sd":4,"sp":252},"moves":["Calm Mind","Psyshock","Ice Beam","Recover"]}
   },
   "Latias-Mega": {
-    "OU Utility": {"ability":"Levitate","item":"Latiasite","nature":"Timid","evs":{"hp":248,"df":8,"sp":252},"moves":["Ice Beam","Hidden Power Ground","Thunder Wave","Roost"]},
+    "OU Utility": {"ability":"Levitate","item":"Latiasite","nature":"Timid","evs":{"hp":248,"df":8,"sp":252},"moves":["Ice Beam","Thunder","Thunder Wave","Roost"]},
     "OU Calm Mind": {"ability":"Levitate","item":"Latiasite","nature":"Timid","evs":{"hp":248,"df":8,"sp":252},"moves":["Calm Mind","Stored Power","Ice Beam","Roost"]},
     "Ubers Support": {"ability":"Levitate","item":"Latiasite","nature":"Timid","ivs":{"at":0},"evs":{"hp":252,"df":76,"sd":4,"sp":176},"moves":["Defog","Toxic","Healing Wish","Draco Meteor"]},
     "Doubles OU Calm Mind Sweeper": {"ability":"Levitate","item":"Latiasite","nature":"Timid","evs":{"hp":252,"df":36,"sa":84,"sp":136},"moves":["Psyshock","Ice Beam","Calm Mind","Roost"]},
@@ -3066,7 +3066,7 @@ var SETDEX_SM = {
     "UU Nasty Plot": {"ability":"Levitate","item":"Adrenaline Orb","nature":"Timid","evs":{"df":4,"sa":252,"sp":252},"moves":["Nasty Plot","Psyshock","Flamethrower","Dazzling Gleam"]},
     "UU Suicide Lead": {"ability":"Levitate","item":"Focus Sash","nature":"Jolly","evs":{"at":252,"sa":4,"sp":252},"moves":["Stealth Rock","Explosion","Taunt","Knock Off"]},
     "UU Dual Screens": {"ability":"Levitate","item":"Light Clay","nature":"Jolly","evs":{"df":252,"sd":40,"sp":216},"moves":["Reflect","Light Screen","Taunt","U-turn"]},
-    "OU Showdown Usage": {"ability":"Levitate","item":"Focus Sash","nature":"Jolly","evs":{"at":252,"df":4,"sp":252},"moves":["Stealth Rock","Explosion","Taunt","Knock Off"]}
+    "OU Showdown Usage": {"ability":"Levitate","item":"Focus Sash","nature":"Jolly","evs":{"at":252,"df":4,"sp":252},"moves":["Stealth Rock","Taunt","Explosion","Knock Off"]}
   },
   "Dialga": {
     "Ubers Offensive Utility": {"ability":"Pressure","item":"Life Orb","nature":"Modest","ivs":{"at":0},"evs":{"hp":104,"sa":252,"sp":152},"moves":["Stealth Rock","Draco Meteor","Fire Blast","Thunder"]}
