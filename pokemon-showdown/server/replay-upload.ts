@@ -44,6 +44,7 @@ export interface ReplayUploadRequest {
 	log: string;
 	password?: string | null;
 	serverid?: string;
+	retract?: boolean;
 }
 
 export type ReplayUploadResult =
@@ -139,6 +140,7 @@ export async function uploadReplayToStore(request: ReplayUploadRequest): Promise
 				log: request.log,
 				password: request.password || '',
 				serverid: request.serverid || '',
+				retract: request.retract && request.password ? '1' : '',
 				token: replayUploadToken(),
 			},
 			timeout: UPLOAD_TIMEOUT,

@@ -12,6 +12,13 @@ export interface PatchInfo {
 }
 
 export const MAX_TARGET_SIZE = 512 * 1024 * 1024;
+const SMALL_SOURCE_SIZE = 32 * 1024 * 1024;
+const SMALL_TARGET_SIZE = 64 * 1024 * 1024;
+const TOO_LARGE = 'The patched game would be larger than this server allows for its base game.';
+
+export function targetLimit(sourceSize: number): number {
+	return sourceSize <= SMALL_SOURCE_SIZE ? SMALL_TARGET_SIZE : MAX_TARGET_SIZE;
+}
 
 export function crc32(buf: Uint8Array): number {
 	return (zlib as any).crc32(buf) >>> 0;
@@ -73,7 +80,7 @@ function applyIps(patch: Uint8Array, source: Uint8Array): Uint8Array {
 	target.set(source);
 	let size = source.length;
 	const ensure = (end: number) => {
-		if (end > MAX_TARGET_SIZE) throw new Error('The patched game would be larger than 512 MB.');
+		if (end > targetLimit(source.length)) throw new Error(TOO_LARGE);
 		if (end > target.length) {
 			const grown = new Uint8Array(Math.max(end, target.length * 2));
 			grown.set(target);
@@ -195,7 +202,7 @@ function applyUps(patch: Uint8Array, source: Uint8Array, info: PatchInfo): Uint8
 	readVlv(patch, pos);
 	readVlv(patch, pos);
 	const targetSize = info.targetSize!;
-	if (targetSize > MAX_TARGET_SIZE) throw new Error('The patched game would be larger than 512 MB.');
+	if (targetSize > targetLimit(source.length)) throw new Error(TOO_LARGE);
 	const target = new Uint8Array(targetSize);
 	target.set(source.subarray(0, Math.min(source.length, targetSize)));
 	const end = patch.length - 12;
@@ -219,7 +226,7 @@ function applyBps(patch: Uint8Array, source: Uint8Array, info: PatchInfo): Uint8
 	const metadataSize = readVlv(patch, pos);
 	pos.i += metadataSize;
 	const targetSize = info.targetSize!;
-	if (targetSize > MAX_TARGET_SIZE) throw new Error('The patched game would be larger than 512 MB.');
+	if (targetSize > targetLimit(source.length)) throw new Error(TOO_LARGE);
 	const target = new Uint8Array(targetSize);
 	const end = patch.length - 12;
 	let out = 0;
@@ -397,7 +404,7 @@ function applyVcdiff(patch: Uint8Array, source: Uint8Array): Uint8Array {
 		i = addr + addrLength;
 		if (i > patch.length) throw new Error('The patch is truncated.');
 		total += targetLength;
-		if (total > MAX_TARGET_SIZE) throw new Error('The patched game would be larger than 512 MB.');
+		if (total > targetLimit(source.length)) throw new Error(TOO_LARGE);
 		const target = new Uint8Array(targetLength);
 		let out = 0;
 		const near = [0, 0, 0, 0];

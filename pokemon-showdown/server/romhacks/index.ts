@@ -5,7 +5,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type * as http from 'http';
 import {
-	applyPatch, crc32, ipsBoundaryFit, ipsKeptBytes, ipsPairFit, readPatchInfo, requireVcdiffChecksum, MAX_TARGET_SIZE,
+	applyPatch, crc32, ipsBoundaryFit, ipsKeptBytes, ipsPairFit, readPatchInfo, requireVcdiffChecksum, targetLimit,
+	MAX_TARGET_SIZE,
 } from './patch';
 import { buildHackDex, HACK_VERSION, type HackDex, type RawHack } from './build';
 import { Dex, toID } from '../../sim/dex';
@@ -39,13 +40,20 @@ const MAX_STORED_HACKS = 1000;
 const MAX_STORE_BYTES = 20 * 1024 * 1024 * 1024;
 const MIN_FREE_BYTES = 20 * 1024 * 1024 * 1024;
 const MIN_FREE_INODES = 2000000;
-const EVICT_IDLE_MILLIS = 6 * 60 * 60 * 1000;
+const EVICT_IDLE_MILLIS = 60 * 60 * 1000;
 const STALE_MILLIS = 10 * 60 * 1000;
-const TOUCH_MILLIS = 60 * 60 * 1000;
+const TOUCH_MILLIS = 15 * 60 * 1000;
 const UPLOAD_WINDOW_MILLIS = 10 * 60 * 1000;
 const UPLOADS_PER_WINDOW = 8;
 const MAX_TRACKED_ADDRESSES = 5000;
 const IMPORTS_PER_HOUR = 300;
+const IMPORTS_PER_ADDRESS = 16;
+const IMPORT_CHARGE_MILLIS = 2000;
+const HOUR_MILLIS = 60 * 60 * 1000;
+const HOLDS_PER_HOUR = 8;
+const MAX_TRACKED_HOLDERS = 20000;
+const BODY_GRACE_MILLIS = 5000;
+const BODY_MIN_RATE = 32 * 1024;
 const MAX_INCOMING = 32;
 const BODY_MILLIS = 120000;
 const BODY_IDLE_MILLIS = 20000;
@@ -118,14 +126,18 @@ function xdeltaTool(): string | null {
 	return null;
 }
 
-function runXdelta(tool: string, base: string, patch: string): Buffer | null {
+function asBuffer(bytes: Uint8Array): Buffer {
+	return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+}
+
+function runXdelta(tool: string, base: string, patch: string, baseSize: number): Buffer | null {
 	const result = child_process.spawnSync(BWRAP, [
 		'--unshare-all', '--die-with-parent', '--new-session',
 		'--ro-bind', '/usr', '/usr', '--ro-bind', '/lib', '/lib', '--ro-bind', '/lib64', '/lib64',
 		'--ro-bind', tool, '/xdelta3', '--ro-bind', fs.realpathSync(base), '/base', '--ro-bind', patch, '/patch',
 		'/xdelta3', '-d', '-c', '-f', '-R', '-D', '-s', '/base', '/patch',
 	], {
-		maxBuffer: MAX_TARGET_SIZE + 4096, stdio: ['ignore', 'pipe', 'ignore'], timeout: XDELTA_RUN_MILLIS,
+		maxBuffer: targetLimit(baseSize) + 4096, stdio: ['ignore', 'pipe', 'ignore'], timeout: XDELTA_RUN_MILLIS,
 		killSignal: 'SIGKILL', env: {},
 	});
 	return result.status === 0 && result.stdout?.length ? result.stdout : null;
@@ -171,6 +183,24 @@ function writeUsage(usage: { [sha256: string]: number }) {
 		fs.writeFileSync(tmp, JSON.stringify(usage));
 		fs.renameSync(tmp, USAGE_FILE);
 	} catch {}
+}
+
+const holderTouches = new Map<string, number[]>();
+
+export function touchHeldHack(userid: string, sha256: string) {
+	if (!userid || !hackExists(sha256)) return;
+	const now = Date.now();
+	const times = (holderTouches.get(userid) || []).filter(time => now - time < HOUR_MILLIS);
+	if (times.length >= HOLDS_PER_HOUR) return;
+	if (!holderTouches.has(userid) && holderTouches.size >= MAX_TRACKED_HOLDERS) {
+		for (const [other, stamps] of holderTouches) {
+			if (!stamps.length || now - stamps[stamps.length - 1] >= HOUR_MILLIS) holderTouches.delete(other);
+		}
+		if (holderTouches.size >= MAX_TRACKED_HOLDERS) return;
+	}
+	times.push(now);
+	holderTouches.set(userid, times);
+	touchHack(sha256);
 }
 
 function touchHack(sha256: string) {
@@ -406,7 +436,7 @@ function gbChecksumBases<T extends { file: string, size: number }>(patch: Buffer
 		try {
 			const clean = fs.readFileSync(base.file);
 			if (!isGB(clean)) continue;
-			const rom = Buffer.from(applyPatch(patch, clean));
+			const rom = asBuffer(applyPatch(patch, clean));
 			if (!gbChecksumsValid(rom)) continue;
 			let changed = Math.abs(rom.length - clean.length);
 			const shared = Math.min(rom.length, clean.length);
@@ -492,7 +522,6 @@ function storedHack(sha256: string): HackDex | null {
 
 function reuseStored(stored: HackDex): HackDex {
 	if (!fs.existsSync(fullPath(stored.sha256))) writeFull(stored);
-	touchHack(stored.sha256);
 	return stored;
 }
 
@@ -566,7 +595,7 @@ function importPicked(
 	);
 	const clean = fs.readFileSync(picked.file);
 	if (!ipsBoundaryFit(patch, clean).checked) throw misfit('it changes nothing inside that game');
-	const rom = Buffer.from(applyPatch(patch, clean));
+	const rom = asBuffer(applyPatch(patch, clean));
 	if (rom.equals(clean)) throw misfit('it changes nothing in that game');
 	if (isGB(clean) ? !isGB(rom) || rom.length > GB_MAX_SIZE : isGen3(clean) !== isGen3(rom)) {
 		throw misfit('the patched game is not a game of that kind any more');
@@ -593,7 +622,7 @@ function readIps(patch: Buffer, bases: BaseRom[], sha256: string): IpsRead {
 	for (const base of gbChecksumBases(patch, small)) {
 		try {
 			const clean = fs.readFileSync(base.file);
-			return { raw: extractRom(Buffer.from(applyPatch(patch, clean)), clean), base };
+			return { raw: extractRom(asBuffer(applyPatch(patch, clean)), clean), base };
 		} catch (e: any) {
 			if (trustedError) continue;
 			const reason = String(e.message || 'the game could not be read').replace(/\.+$/, '');
@@ -612,7 +641,7 @@ function readIps(patch: Buffer, bases: BaseRom[], sha256: string): IpsRead {
 	for (const { base, clean, matches } of tried) {
 		if (matches) continue;
 		try {
-			const rom = Buffer.from(applyPatch(patch, clean));
+			const rom = asBuffer(applyPatch(patch, clean));
 			if (rom.equals(clean)) continue;
 			const raw = extractRom(rom, clean);
 			const data = readData(raw);
@@ -665,7 +694,14 @@ function readIps(patch: Buffer, bases: BaseRom[], sha256: string): IpsRead {
 	return { raw: best.raw, base: best.base };
 }
 
+let importedFresh = false;
+
+export function lastImportWasFresh(): boolean {
+	return importedFresh;
+}
+
 export function importPatch(patch: Buffer, baseId = ''): HackDex {
+	importedFresh = false;
 	if (patch.length > MAX_PATCH_SIZE) throw new Error('The patch is larger than 96 MB.');
 	const info = readPatchInfo(patch);
 	const sha256 = crypto.createHash('sha256').update(patch).digest('hex');
@@ -700,7 +736,7 @@ export function importPatch(patch: Buffer, baseId = ''): HackDex {
 			);
 		}
 		const clean = fs.readFileSync(base.file);
-		raw = extractRom(Buffer.from(applyPatch(patch, clean)), clean);
+		raw = extractRom(asBuffer(applyPatch(patch, clean)), clean);
 	} else if (info.format === 'xdelta') {
 		requireVcdiffChecksum(patch);
 		const tool = xdeltaTool();
@@ -718,12 +754,12 @@ export function importPatch(patch: Buffer, baseId = ''): HackDex {
 				let clean: Buffer | null = null;
 				try {
 					if (tool) {
-						const decoded = runXdelta(tool, base.file, tmp);
+						const decoded = runXdelta(tool, base.file, tmp, base.size);
 						if (!decoded) throw new Error('This xdelta patch does not fit any base game this server has.');
 						rom = decoded;
 					} else {
 						clean = fs.readFileSync(base.file);
-						rom = Buffer.from(applyPatch(patch, clean));
+						rom = asBuffer(applyPatch(patch, clean));
 					}
 				} catch (e: any) {
 					if (!lastError || /secondary compression/.test(e.message)) lastError = e;
@@ -751,7 +787,7 @@ export function importPatch(patch: Buffer, baseId = ''): HackDex {
 			}
 			try {
 				const clean = fs.readFileSync(base.file);
-				raw = extractRom(Buffer.from(applyPatch(patch, clean, { millis })), clean);
+				raw = extractRom(asBuffer(applyPatch(patch, clean, { millis })), clean);
 				break;
 			} catch (e: any) {
 				lastError = e;
@@ -800,6 +836,7 @@ function storeHack(hack: HackDex, raw: RawHack): HackDex {
 	fs.renameSync(tmp, hackPath(sha256));
 	writeFull(hack);
 	recordUsage(sha256);
+	importedFresh = true;
 	return hack;
 }
 
@@ -817,6 +854,7 @@ function send(res: http.ServerResponse, status: number, body: string | Buffer) {
 let activeImports = 0;
 const recentUploads = new Map<string, number[]>();
 const importTimes: number[] = [];
+const addressImports = new Map<string, number[]>();
 const incoming = new Set<string>();
 
 let trustedProxy: ((ip: string) => boolean) | null = null;
@@ -828,10 +866,12 @@ function clientAddress(req: http.IncomingMessage): string {
 		trustedProxy = proxies ? (require('../ip-tools') as typeof import('../ip-tools')).IPTools.checker(proxies) : () => false;
 	}
 	const plain = (ip: string) => ip.replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/, '');
-	if (!trustedProxy(plain(direct))) return direct;
+	const local = (ip: string) => ip === '::1' || ip.startsWith('127.');
+	const trusted = (ip: string) => local(plain(ip)) || trustedProxy!(plain(ip));
+	if (!trusted(direct)) return direct;
 	for (const hop of String(req.headers['x-forwarded-for'] || '').split(',').reverse()) {
 		const ip = hop.trim();
-		if (ip && !trustedProxy(plain(ip))) return ip;
+		if (ip && !trusted(ip)) return ip;
 	}
 	return direct;
 }
@@ -846,7 +886,9 @@ function addressKey(req: http.IncomingMessage): string {
 	const right = tail ? tail.split(':') : [];
 	const gap = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
 	const groups = [...left, ...new Array<string>(gap).fill('0'), ...right];
-	return `${groups.slice(0, 4).map(group => group.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+	const fourth = (groups[3] || '0').padStart(4, '0').slice(0, 2);
+	const prefix = groups.slice(0, 3).map(group => group.replace(/^0+(?=.)/, '')).join(':');
+	return `${prefix}:${fourth}00::/56`;
 }
 
 function originAllowed(req: http.IncomingMessage): boolean {
@@ -883,12 +925,28 @@ function uploadAllowed(key: string): string | null {
 	return null;
 }
 
-function importAllowed(): boolean {
+function importAllowed(key: string): boolean {
 	const now = Date.now();
-	while (importTimes.length && now - importTimes[0] >= 60 * 60 * 1000) importTimes.shift();
+	while (importTimes.length && now - importTimes[0] >= HOUR_MILLIS) importTimes.shift();
 	if (activeImports >= 2 || importTimes.length >= IMPORTS_PER_HOUR) return false;
+	const times = (addressImports.get(key) || []).filter(time => now - time < HOUR_MILLIS);
+	if (times.length) addressImports.set(key, times);
+	else addressImports.delete(key);
+	return times.length < IMPORTS_PER_ADDRESS;
+}
+
+function chargeImport(key: string) {
+	const now = Date.now();
 	importTimes.push(now);
-	return true;
+	if (!addressImports.has(key) && addressImports.size >= MAX_TRACKED_ADDRESSES) {
+		for (const [other, stamps] of addressImports) {
+			if (!stamps.length || now - stamps[stamps.length - 1] >= HOUR_MILLIS) addressImports.delete(other);
+		}
+		if (addressImports.size >= MAX_TRACKED_ADDRESSES) return;
+	}
+	const times = addressImports.get(key) || [];
+	times.push(now);
+	addressImports.set(key, times);
 }
 
 const overlayHits = new Map<string, number[]>();
@@ -998,7 +1056,6 @@ export function handleRequest(req: http.IncomingMessage, res: http.ServerRespons
 		if (!hackExists(get[1]) || !fs.existsSync(file)) {
 			send(res, 404, JSON.stringify({ error: 'Nobody has uploaded this patch to this server yet.' }));
 		} else {
-			touchHack(get[1]);
 			send(res, 200, fs.readFileSync(file));
 		}
 		return true;
@@ -1051,6 +1108,7 @@ export function handleRequest(req: http.IncomingMessage, res: http.ServerRespons
 			settled = true;
 			clearTimeout(deadline);
 			clearTimeout(idle);
+			clearInterval(pace);
 			incoming.delete(key);
 			return true;
 		};
@@ -1065,6 +1123,11 @@ export function handleRequest(req: http.IncomingMessage, res: http.ServerRespons
 		const late = () => fail(408, 'The patch took too long to arrive.');
 		const deadline = setTimeout(late, BODY_MILLIS);
 		const idle = setTimeout(late, BODY_IDLE_MILLIS);
+		const began = Date.now();
+		const pace = setInterval(() => {
+			const elapsed = Date.now() - began;
+			if (elapsed > BODY_GRACE_MILLIS && size < (elapsed / 1000) * BODY_MIN_RATE) late();
+		}, 1000);
 		req.on('data', (chunk: Buffer) => {
 			idle.refresh();
 			size += chunk.length;
@@ -1076,22 +1139,24 @@ export function handleRequest(req: http.IncomingMessage, res: http.ServerRespons
 		file.on('error', () => fail(500, 'The patch could not be stored for reading.'));
 		file.on('finish', () => {
 			if (!settle()) return;
-			if (!importAllowed()) {
+			if (!importAllowed(key)) {
 				fs.rmSync(tmp, { force: true });
 				send(res, 429, JSON.stringify({ error: 'The server is busy reading other patches. Try again in a minute.' }));
 				return;
 			}
 			activeImports++;
+			const started = Date.now();
 			const args = [`--max-old-space-size=${IMPORT_HEAP_MB}`, path.join(__dirname, 'cli.js'), tmp, baseId];
 			child_process.execFile(process.execPath, args, {
 				maxBuffer: 1024 * 1024, timeout: IMPORT_MILLIS, killSignal: 'SIGKILL',
 			}, (err, stdout) => {
 				activeImports--;
 				fs.rmSync(tmp, { force: true });
-				let result: { sha256?: string, error?: string, code?: string, bases?: BaseChoice[] } = {};
+				let result: { sha256?: string, fresh?: boolean, error?: string, code?: string, bases?: BaseChoice[] } = {};
 				try {
 					result = JSON.parse(stdout);
 				} catch {}
+				if (err || result.fresh || Date.now() - started >= IMPORT_CHARGE_MILLIS) chargeImport(key);
 				if (result.sha256 && hackExists(result.sha256)) {
 					const stored = fs.readFileSync(hackPath(result.sha256), 'utf8');
 					send(res, 200, `{"proof":"${proofFor(result.sha256)}",${stored.slice(1)}`);

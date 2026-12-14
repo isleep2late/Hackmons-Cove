@@ -10,20 +10,6 @@
     <link type="text/css" rel="stylesheet" href="./css/main.css?" />
     <link type="text/css" rel="stylesheet" href="./css/vendor/bootstrap.css" />
     <link type="text/css" rel="stylesheet" href="./css/dark-theme.css?" id="dark-theme-styles">
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-26211653-3"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', 'UA-26211653-3');
-
-        window.onerror = function(err, uri, line) {
-            gtag('event', 'exception', {'description': uri + ':' + line + ': ' + err});
-            return false;
-        };
-    </script>
     <!-- Immediately loads the dark theme in order to reduce FOIT -->
     <script>
         // localStorage will only store strings
@@ -1678,19 +1664,18 @@
     <script type="text/javascript" src="./calc/data/nonerfs-data.js?"></script>
     <script type="text/javascript" src="./calc/data/spaceworld-data.js?"></script>
     <script type="text/javascript" src="./calc/data/species.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen9randombattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen9randomdoublesbattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen9babyrandombattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen8randombattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen8randomdoublesbattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen8bdsprandombattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen7randombattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen6randombattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen5randombattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen4randombattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen3randombattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen2randombattle.js?"></script>
-    <script type="text/javascript" src="https://data.pkmn.cc/randbats/js/gen1randombattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen9randombattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen9randomdoublesbattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen9babyrandombattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen8randombattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen8bdsprandombattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen7randombattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen6randombattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen5randombattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen4randombattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen3randombattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen2randombattle.js?"></script>
+    <script type="text/javascript" src="./js/data/randbats/gen1randombattle.js?"></script>
     <script type="text/javascript" src="./calc/data/types.js?"></script>
     <script type="text/javascript" src="./calc/data/natures.js?"></script>
     <script type="text/javascript" src="./calc/data/abilities.js?"></script>

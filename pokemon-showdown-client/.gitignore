@@ -55,6 +55,7 @@ npm-debug.log
 /replay.pokemonshowdown.com/ads.txt
 
 /teams.pokemonshowdown.com/js/
+/teams.pokemonshowdown.com/.caches/
 /teams.pokemonshowdown.com/caches/
 /teams.pokemonshowdown.com/ads.txt
 config/routes.json
