@@ -684,6 +684,15 @@ function replayRateOk(ip) {
 	return rec.count <= max;
 }
 
+function replayBattleKey(log) {
+	const lines = [];
+	for (const line of log.split('\n', 200)) {
+		if (line === '|start') break;
+		if (/^\|(t:|player|tier|gametype)\|/.test(line)) lines.push(line);
+	}
+	return lines.some(line => line.startsWith('|t:|')) ? lines.join('\n') : '';
+}
+
 function saveReplay(params, res, req) {
 	const ip = req ? clientIp(req) : 'unknown';
 	if (!replayTokenOk(params.get('token'))) {
@@ -714,8 +723,18 @@ function saveReplay(params, res, req) {
 	if (!file.startsWith(REPLAYS_DIR)) { res.writeHead(403); res.end('forbidden'); return; }
 	if (password && params.get('retract') === '1') {
 		try {
-			fs.rmSync(path.join(REPLAYS_DIR, id + '.log'), { force: true });
-			replayIndex.delete(id);
+			const publicFile = path.join(REPLAYS_DIR, id + '.log');
+			let publicLog = null;
+			try {
+				publicLog = fs.readFileSync(publicFile, 'utf8');
+			} catch (err) {
+				if (!err || err.code !== 'ENOENT') throw err;
+			}
+			const key = replayBattleKey(log);
+			if (publicLog !== null && key && replayBattleKey(publicLog) === key) {
+				fs.rmSync(publicFile, { force: true });
+				replayIndex.delete(id);
+			}
 		} catch {
 			res.writeHead(200, { 'content-type': 'text/plain' });
 			res.end('error saving replay');
@@ -950,6 +969,7 @@ const UPSTREAM_REPLAY_SCRIPTS = [
 	'/data/teambuilder-tables.js',
 	'/js/battle-tooltips.js',
 	'/js/battle.js',
+	'/js/sticky-panes.js',
 ];
 
 const UPSTREAM_REPLAY_STYLE = `	@media (max-width:820px) {
@@ -986,66 +1006,29 @@ const UPSTREAM_REPLAY_STYLE = `	@media (max-width:820px) {
 	.linklist li {
 		padding: 2px 0;
 	}
-	.sidebar {
-		float: left;
-		width: 320px;
+	.sticky-panes {
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
 	}
-	.bar-wrapper {
-		max-width: 1100px;
-		margin: 0 auto;
-	}
-	.bar-wrapper.has-sidebar {
-		max-width: 1430px;
-	}
-	.mainbar {
-		margin: 0;
-		padding-right: 1px;
-	}
-	.mainbar.has-sidebar {
-		margin-left: 330px;
-	}
-	.bar-wrapper.has-sidebar:not(.short-viewport) .mainbar {
-		position: sticky;
-		top: 0;
-	}
-	.bar-wrapper.has-sidebar.short-viewport {
-		max-width: none;
-	}
-	.bar-wrapper.has-sidebar.short-viewport .sidebar {
+	.sticky-panes > * {
 		box-sizing: border-box;
+		min-width: 0;
+		flex: 1;
+	}
+	.sticky-panes.split > * {
 		position: sticky;
-		top: 0;
-		max-height: 100vh;
-		overflow-y: auto;
 	}
-	@media (min-width: 1431px) and (max-width: 1510px) {
-		.bar-wrapper.has-sidebar.short-viewport .sidebar {
-			width: calc(50% - 395px);
-			padding-left: calc(50% - 715px);
-		}
-		.bar-wrapper.has-sidebar.short-viewport .mainbar {
-			margin-right: calc(50% - 715px);
-			margin-left: calc(50% - 385px);
-		}
+	.sticky-panes.split > .left-pane {
+		flex-basis: var(--left-split-min);
+		max-width: 400px;
 	}
-	@media (min-width: 1511px) {
-		.sidebar {
-			width: 400px;
-		}
-		.bar-wrapper.has-sidebar {
-			max-width: 1510px;
-		}
-		.mainbar.has-sidebar {
-			margin-left: 410px;
-		}
-		.bar-wrapper.has-sidebar.short-viewport .sidebar {
-			width: calc(50% - 355px);
-			padding-left: calc(50% - 755px);
-		}
-		.bar-wrapper.has-sidebar.short-viewport .mainbar {
-			margin-right: calc(50% - 755px);
-			margin-left: calc(50% - 345px);
-		}
+	.sticky-panes.split > .right-pane {
+		flex-basis: var(--right-split-min);
+	}
+	.right-pane {
+		max-width: 1100px;
+		padding-right: 1px;
 	}
 	.section.first-section {
 		margin-top: 9px;
