@@ -2216,7 +2216,7 @@ export class GameRoom extends BasicRoom {
 				log,
 				password,
 				serverid: Config.serverid,
-				retract: hidden !== 0,
+				retract: hidden === 1,
 			});
 			if (uploaded.error) {
 				// Let the player retry, and stop room-battle's end-of-battle autosave from
