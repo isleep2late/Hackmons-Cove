@@ -568,6 +568,7 @@ export abstract class BasicRoom {
 		Rooms.global.writeChatRoomData();
 	}
 	checkModjoin(user: User) {
+		if (this.roomid === 'battlelog') return user.isStaff || this.auth.isStaff(user.id);
 		if (user.id in this.users) return true;
 		if (!this.settings.modjoin) return true;
 		// users with a room rank can always join
@@ -2196,13 +2197,11 @@ export class GameRoom extends BasicRoom {
 		// own replay store instead (the front server that serves Config.routes.replays).
 		// See server/replay-upload.ts.
 		//
-		// KNOWN LIMIT, not fixed here: that store writes a replay once and never overwrites it
-		// (`fs.writeFileSync(..., { flag: 'wx' })` in deploy/phnn-client-server.js), and has no
-		// delete. So re-saving a battle cannot change a replay that is already up. Concretely,
-		// `/hidereplay` after a public `/savereplay` re-runs this method and files a *second*,
-		// password-protected copy - the public copy stays up. Closing that needs a way to
-		// replace or retract a stored replay, which is a front-server change with its own
-		// authentication problem, so it is deliberately out of scope for this fix.
+		// The store writes a replay once and never overwrites it (`fs.writeFileSync(..., { flag: 'wx' })`
+		// in deploy/phnn-client-server.js). A replay that is no longer public is therefore filed as a
+		// second, password-protected copy, and the same request asks the store to retract the public
+		// copy (`retract`), so `/hidereplay` after a public `/savereplay` takes the public replay down.
+		// The retraction is authenticated by the same upload key as the upload itself.
 		if (Config.replayuploadurl) {
 			// The store has no `private` column - the only thing that keeps a replay out of the
 			// public listing is having a password (it is filed as `<id>-<password>pw`). So map
@@ -2217,6 +2216,7 @@ export class GameRoom extends BasicRoom {
 				log,
 				password,
 				serverid: Config.serverid,
+				retract: hidden !== 0,
 			});
 			if (uploaded.error) {
 				// Let the player retry, and stop room-battle's end-of-battle autosave from

@@ -10,20 +10,6 @@
     <link type="text/css" rel="stylesheet" href="./css/main.css?" />
     <link type="text/css" rel="stylesheet" href="./css/vendor/bootstrap.css" />
     <link type="text/css" rel="stylesheet" href="./css/dark-theme.css?" id="dark-theme-styles">
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-26211653-3"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', 'UA-26211653-3');
-
-        window.onerror = function(err, uri, line) {
-            gtag('event', 'exception', {'description': uri + ':' + line + ': ' + err});
-            return false;
-        };
-    </script>
     <!-- Immediately loads the dark theme in order to reduce FOIT -->
     <script>
         // localStorage will only store strings
@@ -50,8 +36,8 @@
 
 <!-- START WRAPPER -->
 <style>
-    @import url(https://cdn.datatables.net/1.10.4/css/jquery.dataTables.min.css);
-    @import url(https://cdn.datatables.net/colvis/1.1.1/css/dataTables.colVis.css);
+    @import url(./js/vendor/datatables/css/jquery.dataTables.min.css);
+    @import url(./js/vendor/datatables/css/dataTables.colVis.css);
 </style>
 
 <div class="wrapper">
@@ -996,9 +982,9 @@
 
     <!-- jquery.dataTables is incompatible with newer versions of jQuery -->
     <script type="text/javascript" src="./js/vendor/jquery-1.9.1.min.js"></script>
-    <script type="text/javascript" src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/js/bootstrap.min.js"></script> <!-- to be replaced (probably) -->
-    <script type="text/javascript" src="https://cdn.datatables.net/1.10.4/js/jquery.dataTables.min.js"></script>
-    <script type="text/javascript" src="https://cdn.datatables.net/colvis/1.1.1/js/dataTables.colVis.min.js"></script>
+    <script type="text/javascript" src="./js/vendor/bootstrap/bootstrap.min.js"></script>
+    <script type="text/javascript" src="./js/vendor/datatables/js/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="./js/vendor/datatables/js/dataTables.colVis.js"></script>
     <script type="text/javascript" src="./js/vendor/select2/select2.min.js"></script>
     <script type="text/javascript" src="./js/vendor/url-search-params-0.1.2.min.js"></script>
     <script type="text/javascript">

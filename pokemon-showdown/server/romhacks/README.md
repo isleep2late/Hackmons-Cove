@@ -326,11 +326,15 @@ With no handler configured, which is the default, those requests get the usual 4
 All of these are constants at the top of `index.ts`, except the dex cache bound, which is in `sim/dex.ts`.
 
 - **Patch size**: 96 MB. The body is written to a temporary file, not held in memory. It must arrive within 120 s and
-  may not pause for more than 20 s.
-- **Per address**: 8 uploads per 10 minutes and one upload arriving at a time. An IPv6 address counts as its /64.
-  The address is the connecting one. `X-Forwarded-For` is read only when the connection comes from a proxy listed in
-  `Config.proxyip`, and then the last entry that is not such a proxy counts.
-- **Whole server**: 2 imports running at once, 300 imports per hour, 32 uploads arriving at once.
+  may not pause for more than 20 s. After the first 5 s it must also average at least 32 KB per second.
+- **Per address**: 8 uploads per 10 minutes, one upload arriving at a time and 16 counted imports per hour. An IPv6
+  address counts as its /56. The address is the connecting one. `X-Forwarded-For` is read only when the connection
+  comes from this machine or from a proxy listed in `Config.proxyip`, and then the last entry that is neither counts.
+  The front server (`deploy/phnn-client-server.js`) sets that header itself from the address it sees.
+- **Whole server**: 2 imports running at once, 300 counted imports per hour, 32 uploads arriving at once. An import
+  is counted only when it stored a new hack, failed in the import process, or ran for 2 s or more; a patch that is
+  already stored or is refused at once costs nothing.
+- **Patched size**: a base game of up to 32 MB may grow to 64 MB; a larger one to 512 MB.
 - **Other sites**: an upload whose `Origin` header names another site is refused. Requests without an `Origin`
   header (the app, command-line tools) are accepted.
 - **Import process**: each import runs in its own child process with a 2048 MB heap limit and is killed after 60 s.
@@ -338,7 +342,9 @@ All of these are constants at the top of `index.ts`, except the dex cache bound,
   ROM and the patch, all read-only. Each run is killed after 20 s and all runs of one import after 45 s. Without
   `/usr/bin/bwrap` the native tool is not used and only the built-in VCDIFF reader runs.
 - **Store**: at most 1000 hacks and 20 GB in `databases/romhacks`. When full, the hacks unused for the longest time
-  are deleted first, but never one used in the last 6 hours; if nothing can be deleted the upload is refused.
+  are deleted first, but never one used in the last hour; if nothing can be deleted the upload is refused. A hack
+  counts as used when a registered user proves they hold it with `/romhack have` (at most 8 hacks per user per
+  hour); downloading it or uploading it again does not count.
   Uploads are also refused when the disk has less than 20 GB or 2,000,000 inodes free. A deleted hack comes back
   when its patch is uploaded again.
 - **Simulator memory**: each process keeps at most 64 hack dexes loaded; the least recently used one is dropped.

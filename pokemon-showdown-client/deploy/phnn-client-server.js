@@ -29,7 +29,7 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const { URL } = require('url');
 const net = require('net');
-const phnnTeamgen = require('./phnn-teamgen');
+const child_process = require('child_process');
 
 const PORT = Number(process.env.PHNN_CLIENT_PORT || process.argv[2] || 8099);
 const STATIC_DIR = path.resolve(__dirname, process.env.PHNN_STATIC_DIR || '../play.pokemonshowdown.com');
@@ -84,7 +84,44 @@ function replayTokenOk(given) {
 	const actual = Buffer.from(given || '');
 	return expected.length > 0 && actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
-const OAUTH_HOST = (process.env.PHNN_OAUTH_HOST || 'play.hackmons.com').toLowerCase();
+
+function isLoopback(address) {
+	const ip = String(address || '').replace(/^::ffff:/, '');
+	return ip === '::1' || ip.startsWith('127.');
+}
+
+function clientIp(req) {
+	const direct = req.socket.remoteAddress || 'unknown';
+	if (!isLoopback(direct)) return direct;
+	const forwarded = String(req.headers['cf-connecting-ip'] || '').trim();
+	return net.isIP(forwarded) ? forwarded : direct;
+}
+
+function makeRateLimiter(max, windowMs) {
+	const hits = new Map();
+	return key => {
+		const now = Date.now();
+		const rec = hits.get(key);
+		if (!rec || now - rec.start > windowMs) {
+			hits.delete(key);
+			hits.set(key, { start: now, count: 1 });
+			if (hits.size > 5000) {
+				for (const [k, v] of hits) if (now - v.start > windowMs) hits.delete(k);
+				for (const k of hits.keys()) {
+					if (hits.size <= 5000) break;
+					hits.delete(k);
+				}
+			}
+			return true;
+		}
+		rec.count++;
+		return rec.count <= max;
+	};
+}
+
+const LOGIN_ACTS = new Set(['login', 'register', 'changepassword', 'changeusername']);
+const loginRateOk = makeRateLimiter(Number(process.env.PHNN_LOGIN_RATE) || 20, 10 * 60 * 1000);
+const actionRateOk = makeRateLimiter(Number(process.env.PHNN_ACTION_RATE) || 600, 10 * 60 * 1000);
 
 const MIME = {
 	'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -144,6 +181,13 @@ function proxyLogin(req, res, reqUrl) {
 			saveReplay(params, res, req);
 			return;
 		}
+		const ip = clientIp(req);
+		const act = String(bodyAct || reqUrl.searchParams.get('act') || '').toLowerCase();
+		if (!actionRateOk(ip) || (LOGIN_ACTS.has(act) && !loginRateOk(ip))) {
+			res.writeHead(429, { 'content-type': 'text/plain', 'cache-control': 'no-store', 'retry-after': '600' });
+			res.end(']' + JSON.stringify({ actionerror: 'Too many login attempts from your address. Try again in a few minutes.' }));
+			return;
+		}
 		const headers = {
 			'content-type': req.headers['content-type'] || 'application/x-www-form-urlencoded',
 			'user-agent': req.headers['user-agent'] || 'phnn-client',
@@ -195,7 +239,7 @@ function proxyGame(req, res, reqUrl) {
 		port: GAME_PORT,
 		path: reqUrl.pathname + (reqUrl.search || ''),
 		method: req.method,
-		headers: req.headers,
+		headers: { ...req.headers, 'x-forwarded-for': clientIp(req) },
 	}, up => {
 		res.writeHead(up.statusCode || 502, up.headers);
 		up.pipe(res);
@@ -419,7 +463,40 @@ function resolveStaticPath(rel) {
 	const filePath = path.join(baseDir, rel);
 	// prevent path traversal outside STATIC_DIR
 	if (filePath !== baseDir && !filePath.startsWith(baseDir + path.sep)) return null;
+	if (path.relative(baseDir, filePath).split(path.sep).some(part => part.startsWith('.') && part !== '.well-known')) return null;
 	return filePath;
+}
+
+function realDir(dir) {
+	try {
+		return fs.realpathSync(dir);
+	} catch {
+		return path.resolve(dir);
+	}
+}
+
+function within(dir, filePath) {
+	return filePath === dir || filePath.startsWith(dir + path.sep);
+}
+
+const CLIENT_ROOT = path.resolve(__dirname, '..');
+const PRIVATE_DIRS = [
+	realDir(path.resolve(CLIENT_ROOT, '../pokemon-showdown')),
+	realDir(path.join(CLIENT_ROOT, 'caches/pokemon-showdown')),
+	realDir(path.join(CLIENT_ROOT, '.git')),
+	realDir(path.dirname(REPLAY_TOKEN_FILE)),
+	realDir(REPLAYS_DIR),
+];
+const AVATARS_REAL_DIR = realDir(AVATARS_DIR);
+
+function servableRealPath(filePath, onlyDir, callback) {
+	fs.realpath(filePath, (err, real) => {
+		if (err) return callback(null);
+		if (/\.(php|pem|key|env)$/i.test(real) || path.basename(real).startsWith('.')) return callback(null);
+		if (onlyDir) return callback(within(onlyDir, real) ? real : null);
+		if (PRIVATE_DIRS.some(dir => within(dir, real))) return callback(null);
+		callback(real);
+	});
 }
 
 const CACHEBUSTED_URL = /((?:src|href)=")((?:\/\/([^/"]+))?(\/[^"?#]*))\?[0-9a-f]{8}"/g;
@@ -515,16 +592,27 @@ function serveStatic(req, res, pathname, page, search) {
 			res.end('404 Not Found');
 			return;
 		}
-		if (isIndex) {
-			serveIndexPage(req, res, filePath, {
-				'content-type': MIME[path.extname(filePath)] || 'application/octet-stream',
-				'cache-control': 'no-store',
-				'access-control-allow-origin': '*',
-			});
-			return;
-		}
-		serveFile(req, res, filePath, stat, { search, mayBeImmutable: !filePath.startsWith(path.join(STATIC_DIR, 'config') + path.sep) });
+		servableRealPath(filePath, null, real => {
+			if (!real) {
+				res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-store' });
+				res.end('404 Not Found');
+				return;
+			}
+			serveStaticFile(req, res, filePath, stat, rel, isIndex, search);
+		});
 	});
+}
+
+function serveStaticFile(req, res, filePath, stat, rel, isIndex, search) {
+	if (isIndex) {
+		serveIndexPage(req, res, filePath, {
+			'content-type': MIME[path.extname(filePath)] || 'application/octet-stream',
+			'cache-control': 'no-store',
+			'access-control-allow-origin': '*',
+		});
+		return;
+	}
+	serveFile(req, res, filePath, stat, { search, mayBeImmutable: !filePath.startsWith(path.join(STATIC_DIR, 'config') + path.sep) });
 }
 
 function cleanCookies(req, res) {
@@ -567,7 +655,14 @@ function serveAvatar(req, res, pathname) {
 			res.end('404 Not Found');
 			return;
 		}
-		serveFile(req, res, filePath, stat, { cors: false });
+		servableRealPath(filePath, AVATARS_REAL_DIR, real => {
+			if (!real) {
+				res.writeHead(404, { 'content-type': 'text/plain' });
+				res.end('404 Not Found');
+				return;
+			}
+			serveFile(req, res, filePath, stat, { cors: false });
+		});
 	});
 }
 
@@ -590,7 +685,7 @@ function replayRateOk(ip) {
 }
 
 function saveReplay(params, res, req) {
-	const ip = (req && (req.headers['cf-connecting-ip'] || req.socket?.remoteAddress)) || 'unknown';
+	const ip = req ? clientIp(req) : 'unknown';
 	if (!replayTokenOk(params.get('token'))) {
 		if (!replayRateOk(ip)) {
 			res.writeHead(429, { 'content-type': 'text/plain' });
@@ -617,6 +712,16 @@ function saveReplay(params, res, req) {
 	const fullid = id + (password ? '-' + password + 'pw' : '');
 	const file = path.join(REPLAYS_DIR, fullid + '.log');
 	if (!file.startsWith(REPLAYS_DIR)) { res.writeHead(403); res.end('forbidden'); return; }
+	if (password && params.get('retract') === '1') {
+		try {
+			fs.rmSync(path.join(REPLAYS_DIR, id + '.log'), { force: true });
+			replayIndex.delete(id);
+		} catch {
+			res.writeHead(200, { 'content-type': 'text/plain' });
+			res.end('error saving replay');
+			return;
+		}
+	}
 	try {
 		fs.mkdirSync(REPLAYS_DIR, { recursive: true });
 		// Exclusive write: never overwrite an existing replay (first writer wins),
@@ -684,44 +789,45 @@ function parseReplayMeta(fullid, logHead, mtimeMs) {
 	return meta;
 }
 
+let indexScanning = false;
+
 function refreshReplayIndex() {
 	const now = Date.now();
-	if (now - lastIndexScan < 10000) return;
+	if (indexScanning || now - lastIndexScan < 10000) return;
 	lastIndexScan = now;
-	let names;
-	try {
-		names = fs.readdirSync(REPLAYS_DIR);
-	} catch (err) {
-		return;
-	}
+	indexScanning = true;
+	scanReplayIndex().catch(() => {}).then(() => {
+		indexScanning = false;
+		lastIndexScan = Date.now();
+	});
+}
+
+async function scanReplayIndex() {
+	const names = await fs.promises.readdir(REPLAYS_DIR);
 	const seen = new Set();
 	for (const name of names) {
 		if (!name.endsWith('.log')) continue;
 		const fullid = name.slice(0, -4);
 		if (!/^[a-z0-9-]+$/.test(fullid)) continue;
 		seen.add(fullid);
-		let stat;
-		try {
-			stat = fs.statSync(path.join(REPLAYS_DIR, name));
-		} catch (err) {
-			continue;
-		}
 		const cached = replayIndex.get(fullid);
-		if (cached && cached.mtimeMs === stat.mtimeMs) continue;
-		let head = '';
+		if (cached && cached.scanned) continue;
+		let fh = null;
 		try {
-			const fd = fs.openSync(path.join(REPLAYS_DIR, name), 'r');
+			fh = await fs.promises.open(path.join(REPLAYS_DIR, name), 'r');
+			const stat = await fh.stat();
 			const buf = Buffer.alloc(4096);
-			const n = fs.readSync(fd, buf, 0, 4096, 0);
-			fs.closeSync(fd);
-			head = buf.toString('utf8', 0, n);
-		} catch (err) {
-			continue;
+			const { bytesRead } = await fh.read(buf, 0, 4096, 0);
+			const meta = parseReplayMeta(fullid, buf.toString('utf8', 0, bytesRead), stat.mtimeMs);
+			meta.scanned = true;
+			replayIndex.set(fullid, meta);
+		} catch {
+		} finally {
+			if (fh) await fh.close().catch(() => {});
 		}
-		replayIndex.set(fullid, parseReplayMeta(fullid, head, stat.mtimeMs));
 	}
-	for (const key of replayIndex.keys()) {
-		if (!seen.has(key)) replayIndex.delete(key);
+	for (const [key, meta] of replayIndex) {
+		if (!seen.has(key) && meta.scanned) replayIndex.delete(key);
 	}
 }
 
@@ -1134,37 +1240,85 @@ function teamgenRateOk(ip) {
 	return rec.count <= max;
 }
 
+const TEAMGEN_MILLIS = Number(process.env.PHNN_TEAMGEN_MILLIS) || 15000;
+const TEAMGEN_QUEUE = 4;
+const teamgenJobs = [];
+let teamgenWorker = null;
+let teamgenJob = null;
+let teamgenSeq = 0;
+
+function teamgenFinish(out) {
+	const job = teamgenJob;
+	if (!job) return;
+	teamgenJob = null;
+	clearTimeout(job.timer);
+	teamgenActive--;
+	job.done(out);
+	teamgenNext();
+}
+
+function teamgenStop() {
+	const worker = teamgenWorker;
+	teamgenWorker = null;
+	if (worker) {
+		worker.removeAllListeners();
+		worker.on('error', () => {});
+		worker.kill('SIGKILL');
+	}
+}
+
+function teamgenSpawn() {
+	const worker = child_process.fork(path.join(__dirname, 'phnn-teamgen-worker.js'), [], { stdio: 'ignore' });
+	worker.on('message', message => {
+		if (worker === teamgenWorker && teamgenJob && message && message.id === teamgenJob.id) teamgenFinish(message.out);
+	});
+	const lost = () => {
+		if (worker !== teamgenWorker) return;
+		teamgenStop();
+		teamgenFinish({ error: 'Internal team generator error.' });
+	};
+	worker.on('exit', lost);
+	worker.on('error', lost);
+	return worker;
+}
+
+function teamgenNext() {
+	if (teamgenJob || !teamgenJobs.length) return;
+	const job = teamgenJob = teamgenJobs.shift();
+	job.timer = setTimeout(() => {
+		teamgenStop();
+		teamgenFinish({ error: 'The team generator took too long; try a simpler set of rules.' });
+	}, TEAMGEN_MILLIS);
+	try {
+		if (!teamgenWorker) teamgenWorker = teamgenSpawn();
+		teamgenWorker.send({ id: job.id, format: job.format });
+	} catch {
+		teamgenStop();
+		teamgenFinish({ error: 'Internal team generator error.' });
+	}
+}
+
 function serveTeamgen(req, res, reqUrl) {
-	const ip = req.headers['cf-connecting-ip'] || req.socket.remoteAddress || '';
+	const ip = clientIp(req);
 	const sendJson = (code, obj) => {
 		res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
 		res.end(JSON.stringify(obj));
 	};
 	if (!teamgenRateOk(ip)) return sendJson(429, { error: 'Too many team requests; try again in a few minutes.' });
-	if (teamgenActive >= 4) return sendJson(429, { error: 'The team generator is busy; try again in a moment.' });
+	if (teamgenActive >= TEAMGEN_QUEUE) return sendJson(429, { error: 'The team generator is busy; try again in a moment.' });
 	const format = (reqUrl.searchParams.get('format') || '').slice(0, 300);
 	if (!format) return sendJson(400, { error: 'No format given.' });
 	teamgenActive++;
-	setImmediate(() => {
-		let out;
-		try {
-			out = phnnTeamgen.generateTeam(format);
-		} catch (e) {
-			out = { error: 'Internal team generator error.' };
-		}
-		teamgenActive--;
-		sendJson(200, out);
-	});
+	teamgenJobs.push({ id: ++teamgenSeq, format, done: out => sendJson(200, out) });
+	teamgenNext();
 }
 
 function handleRequest(req, res) {
 	const reqUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 	const host = (req.headers.host || '').toLowerCase().split(':')[0];
 	const replayHost = host.startsWith('replay.');
-	if (reqUrl.pathname === '/oauth.html' && host !== OAUTH_HOST) {
-		res.writeHead(404, { 'content-type': 'text/plain' });
-		res.end('404 Not Found');
-		return;
+	if (reqUrl.pathname.startsWith('/calc/')) {
+		res.setHeader('content-security-policy', "script-src 'self' 'unsafe-inline' 'unsafe-eval'; object-src 'none'; base-uri 'self'");
 	}
 	if (reqUrl.pathname === '/calc') {
 		// Damage calculator lives at /calc/ (static dir play.pokemonshowdown.com/calc)
@@ -1208,6 +1362,8 @@ const server = http.createServer((req, res) => {
 
 // Proxy the game WebSocket (/showdown upgrade) to the local PS server.
 const MAX_WS_PROXIES = 1000;
+const MAX_WS_PER_IP = Number(process.env.PHNN_WS_PER_IP) || 40;
+const wsPerIp = new Map();
 let activeWsProxies = 0;
 server.on('upgrade', (req, socket, head) => {
 	let reqUrl;
@@ -1218,15 +1374,27 @@ server.on('upgrade', (req, socket, head) => {
 		return;
 	}
 	if (!reqUrl.pathname.startsWith('/showdown')) { socket.destroy(); return; }
-	if (activeWsProxies >= MAX_WS_PROXIES) { socket.destroy(); return; }
+	const ip = clientIp(req);
+	const held = wsPerIp.get(ip) || 0;
+	if (activeWsProxies >= MAX_WS_PROXIES || held >= MAX_WS_PER_IP) { socket.destroy(); return; }
 	activeWsProxies++;
+	wsPerIp.set(ip, held + 1);
 	let released = false;
-	const release = () => { if (!released) { released = true; activeWsProxies--; } };
+	const release = () => {
+		if (released) return;
+		released = true;
+		activeWsProxies--;
+		const left = (wsPerIp.get(ip) || 1) - 1;
+		if (left > 0) wsPerIp.set(ip, left);
+		else wsPerIp.delete(ip);
+	};
 	const upstream = net.connect(GAME_PORT, GAME_HOST, () => {
 		let reqLine = `${req.method} ${req.url} HTTP/1.1\r\n`;
 		for (let i = 0; i < req.rawHeaders.length; i += 2) {
+			if (req.rawHeaders[i].toLowerCase() === 'x-forwarded-for') continue;
 			reqLine += `${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}\r\n`;
 		}
+		reqLine += `X-Forwarded-For: ${ip}\r\n`;
 		upstream.write(reqLine + '\r\n');
 		if (head && head.length) upstream.write(head);
 		upstream.pipe(socket);
@@ -1255,5 +1423,6 @@ server.listen(PORT, '127.0.0.1', () => {
 	console.log(`  game proxy:  /showdown -> ${GAME_HOST}:${GAME_PORT}`);
 	console.log(`  avatars dir: ${AVATARS_DIR} (served at /avatars/)`);
 	console.log(REPLAY_TOKEN ? '  replay uploads: key loaded' : `  replay uploads: DISABLED, no readable key at ${REPLAY_TOKEN_FILE}`);
+	refreshReplayIndex();
 	if (process.env.PHNN_ASSET_WARM !== '0') warmAssets();
 });

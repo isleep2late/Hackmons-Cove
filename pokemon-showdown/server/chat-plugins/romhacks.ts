@@ -1,4 +1,4 @@
-import { hackExists, proofFor } from '../romhacks';
+import { hackExists, proofFor, touchHeldHack } from '../romhacks';
 
 export const commands: Chat.ChatCommands = {
 	romhack(target, room, user) {
@@ -13,6 +13,7 @@ export const commands: Chat.ChatCommands = {
 		if (!user.romHacks) user.romHacks = new Set();
 		if (user.romHacks.size >= 64) user.romHacks.clear();
 		user.romHacks.add(value);
+		if (user.registered) touchHeldHack(user.id, value);
 	},
 	romhackhelp: [
 		`/romhack have, [SHA-256], [proof] - Tells the server you uploaded this ROM patch (the proof comes with the upload), so you can battle others who loaded the identical patch. The teambuilder sends this for you.`,
