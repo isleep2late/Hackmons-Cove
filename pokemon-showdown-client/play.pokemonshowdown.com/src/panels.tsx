@@ -10,17 +10,17 @@
  */
 
 import preact from "../js/lib/preact";
-import type { Pokemon, ServerPokemon } from "./battle";
-import { Dex, PSUtils, TL, toID } from "./battle-dex";
-import type { Args } from "./battle-text-parser";
-import { BattleTooltips } from "./battle-tooltips";
-import { Net } from "./client-connection";
-import type { PSModel, PSStreamModel, PSSubscription } from "./client-core";
+import type { Pokemon, ServerPokemon } from "./battle.ts";
+import { Dex, PSUtils, TL, toID } from "./battle-dex.ts";
+import type { Args } from "./battle-text-parser.ts";
+import { BattleTooltips } from "./battle-tooltips.ts";
+import { Net } from "./client-connection.ts";
+import type { PSModel, PSStreamModel, PSSubscription } from "./client-core.ts";
 import {
 	Config, NARROW_MODE_HEADER_WIDTH, PS, type PSRoom, type PSRoomFocusOptions, type RoomID, VERTICAL_HEADER_WIDTH,
-} from "./client-main";
-import type { ChatRoom } from "./panel-chat";
-import { PSHeader, PSMiniHeader } from "./panel-topbar";
+} from "./client-main.ts";
+import type { ChatRoom } from "./panel-chat.tsx";
+import { PSHeader, PSMiniHeader } from "./panel-topbar.tsx";
 
 export const EXTERNAL_REDIRECTS = /^(appeals?|rooms?suggestions?|suggestions?|adminrequests?|bugs?|bugreports?|rules?|faq|credits?|privacy|contact|dex|insecure|oldclient)$/;
 
@@ -1582,6 +1582,8 @@ Supported file types:
 		if (!room.parentElem || !source) {
 			return { maxWidth: maxWidth || 480 };
 		}
+		// -2 to exclude 1px border on each side
+		const widthLimit = typeof maxWidth === 'number' ? `min(${maxWidth - 2}px, 100% - 2px)` : undefined;
 		if (!room.width || !room.height) {
 			// dimensions unknown; render hidden at top-left so width/height can be grabbed
 			// next render will be able to calculate position
@@ -1591,7 +1593,7 @@ Supported file types:
 				margin: 0,
 				top: 0,
 				left: 0,
-				...(maxWidth ? { maxWidth: typeof maxWidth === 'number' ? maxWidth - 2 : maxWidth } : {}),
+				maxWidth: widthLimit,
 			};
 		}
 		// nonmodal popup: should be positioned near source element
@@ -1667,9 +1669,7 @@ Supported file types:
 
 		}
 
-		// -2 to exclude 1px border on each side
-		if (maxWidth) style.maxWidth = typeof maxWidth === 'number' ? maxWidth - 2 : maxWidth;
-
+		style.maxWidth = widthLimit;
 		return style;
 	}
 	renderPopup(room: PSRoom) {

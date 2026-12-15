@@ -155,11 +155,31 @@ function noRebuildNeeded(src, dest) {
 	return false;
 }
 
-function compileToDir(srcDir, destDir, opts = {}) {
-	const incremental = opts.incremental;
-	delete opts.incremental;
+// Only imports with a trailing `// @bundle` contribute code. Other imports describe globals.
+function getBundleInputs(src, source, opts) {
+	if (!source.includes('@bundle')) return [];
+	const ast = babel.parseSync(source, { ...opts, filename: src });
+	if (!ast) return [];
 
-	function handleFile(src, base) {
+	const inputs = [];
+	for (const node of ast.program.body) {
+		if (node.type !== 'ImportDeclaration') continue;
+		const comment = node.trailingComments?.[0];
+		if (comment?.type !== 'CommentLine' || comment.loc.start.line !== node.loc.end.line) continue;
+		if (comment.value.trim() !== '@bundle') continue;
+		const file = path.join(path.dirname(src), node.source.value);
+		if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+			throw new Error(`${src}:${node.loc.start.line} could not find @bundle input ${file}`);
+		}
+		inputs.push(file);
+	}
+	// A file containing only imports doesn't need its own "use strict" and source map.
+	if (inputs.length && ast.program.body.some(node => node.type !== 'ImportDeclaration')) inputs.push(src);
+	return inputs;
+}
+
+async function compileToDir(srcDir, destDir, { incremental, ...opts } = {}) {
+	async function handleFile(src, base) {
 		let relative = path.relative(base, src);
 
 		if (!relative.endsWith('.ts') && !relative.endsWith('.tsx')) {
@@ -171,10 +191,14 @@ function compileToDir(srcDir, destDir, opts = {}) {
 
 		const dest = path.join(destDir, relative);
 
-		if (incremental && noRebuildNeeded(src, dest)) return 0;
+		const source = fs.readFileSync(src, 'utf8');
+		const inputs = getBundleInputs(src, source, opts);
+		if (incremental && noRebuildNeeded(src, dest) && inputs.every(file => noRebuildNeeded(file, dest))) return 0;
+		if (inputs.length) return compileToFile(inputs, dest, opts);
 
-		const res = babel.transformFileSync(src, {
+		const res = babel.transformSync(source, {
 			...opts,
+			filename: src,
 			sourceFileName: slash(path.relative(dest + "/..", src)),
 		});
 
@@ -190,7 +214,7 @@ function compileToDir(srcDir, destDir, opts = {}) {
 		return 1;
 	}
 
-	function handle(src, base) {
+	async function handle(src, base) {
 		const stat = fs.statSync(src, { throwIfNoEntry: false });
 
 		if (!stat) return 0;
@@ -206,7 +230,7 @@ function compileToDir(srcDir, destDir, opts = {}) {
 
 				const srcFile = path.join(src, filename);
 
-				count += handle(srcFile, base);
+				count += await handle(srcFile, base);
 			}
 
 			return count;
@@ -219,8 +243,7 @@ function compileToDir(srcDir, destDir, opts = {}) {
 	let total = 0;
 	fs.mkdirSync(destDir, { recursive: true });
 	const srcDirs = typeof srcDir === 'string' ? [srcDir] : srcDir;
-	for (const dir of srcDirs) total += handle(dir);
-	if (incremental) opts.incremental = true; // incredibly dumb hack to preserve the option
+	for (const dir of srcDirs) total += await handle(dir);
 	return total;
 }
 
@@ -238,8 +261,6 @@ async function compileToFile(srcFile, destFile, opts) {
 	const results = [];
 
 	for (const src of srcFiles) {
-		if (!fs.existsSync(src)) continue;
-
 		const res = babel.transformFileSync(src, opts);
 
 		if (res) results.push(res);

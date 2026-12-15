@@ -1,14 +1,12 @@
 /** @jsx preact.h */
 import preact from '../../play.pokemonshowdown.com/js/lib/preact';
 import $ from 'jquery';
-import { Net } from './utils';
-import { PSRouter, PSReplays } from './replays';
-import { Battle } from '../../play.pokemonshowdown.com/src/battle';
-import { BattleLog } from '../../play.pokemonshowdown.com/src/battle-log';
-import { BattleSound } from '../../play.pokemonshowdown.com/src/battle-sound';
-import type { ID } from '../../play.pokemonshowdown.com/src/battle-dex';
+import { Net, toID, type ID } from '../../play.pokemonshowdown.com/src/utils.ts';
+import { PSRouter, PSReplays } from './replays.tsx';
+import { Battle } from '../../play.pokemonshowdown.com/src/battle.ts';
+import { BattleLog } from '../../play.pokemonshowdown.com/src/battle-log.ts';
+import { BattleSound } from '../../play.pokemonshowdown.com/src/battle-sound.ts';
 declare const Config: any;
-declare function toID(input: string): string;
 
 export class BattleDiv extends preact.Component {
 	override shouldComponentUpdate() {
