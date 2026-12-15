@@ -459,7 +459,7 @@ function serveFile(req, res, filePath, stat, { search = '', mayBeImmutable = fal
 function resolveStaticPath(rel) {
 	let baseDir = STATIC_DIR;
 	// The replay viewer's own bundles live in the replay tree, not the play client's.
-	if (/^\/js\/(replays(-battle|-index)?|utils)\.js(\.map)?$/.test(rel)) baseDir = REPLAY_STATIC_DIR;
+	if (/^\/js\/replays(-battle|-index)?\.js(\.map)?$/.test(rel)) baseDir = REPLAY_STATIC_DIR;
 	const filePath = path.join(baseDir, rel);
 	// prevent path traversal outside STATIC_DIR
 	if (filePath !== baseDir && !filePath.startsWith(baseDir + path.sep)) return null;
@@ -1113,7 +1113,6 @@ function upstreamReplayHtml(id, log, meta) {
 	for (const src of UPSTREAM_REPLAY_SCRIPTS) {
 		out += '<script defer src="' + CLIENT_ORIGIN + src + '"><\/script>\n';
 	}
-	out += '<script defer src="/js/utils.js"><\/script>\n';
 	out += '<script defer src="/js/replays-battle.js"><\/script>\n';
 	out += '<script defer src="/js/replays.js"><\/script>\n';
 	out += PHNN_REPLAY_NAV_GUARD;

@@ -14,12 +14,10 @@
  * @license MIT
  */
 
-import { Dex, toID } from "./battle-dex";
+import { Dex, toID } from "./battle-dex.ts";
+import type { ID } from "./utils.ts";
 
-/**
- * String that contains only lowercase alphanumeric characters.
- */
-export type ID = string & { __isID: true };
+export type { ID };
 
 export interface FormatData {
 	id: ID;
