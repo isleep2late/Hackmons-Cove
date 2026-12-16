@@ -161,4 +161,5 @@ export const translations: TranslationCatalog = {
 	"friended": null, // NEEDS TRANSLATION
 	"This isn't a battle room.": null, // NEEDS TRANSLATION
 	"The player in slot {SLOT} has already been eliminated.": null, // NEEDS TRANSLATION
+	"Invalid team for {SLOT}.": null, // NEEDS TRANSLATION
 };
