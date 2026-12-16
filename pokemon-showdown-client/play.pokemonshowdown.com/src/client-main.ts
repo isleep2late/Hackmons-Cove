@@ -774,38 +774,31 @@ class PSUser extends PSStreamModel<PSLoginState | null> {
 		}
 		this.loggingIn = name;
 		this.update(null);
-		PSLoginServer.query('login', { name, challstr: this.challstr, ...passwordOrToken }).then(result => {
+		if (!passwordOrToken) {
+			PSLoginServer.rawQuery('getassertion', { userid: toID(name), challstr: this.challstr }).then(res => {
+				this.loggingIn = null;
+				this.handleAssertion(name, res);
+				this.updateRegExp();
+			});
+			return;
+		}
+		const pass = 'idToken' in passwordOrToken ? passwordOrToken.idToken : passwordOrToken.password;
+		PSLoginServer.query('login', { name, pass, challstr: this.challstr }).then(result => {
 			this.loggingIn = null;
-			if (result?.curuser?.loggedin) {
-				this.registered = { name: result.curuser.username, userid: result.curuser.userid };
-				if (result.actionerror) {
-					this.updateLogin({ error: result.actionerror });
-					return;
-				}
-			}
-			switch (result?.status) {
-			case 'password-required':
-				this.updateLogin({ name, needsPassword: true });
-				return;
-			case 'google-required':
-				this.updateLogin({ name, needsGoogle: true });
-				return;
-			case 'guest': case 'signed-in':
-				if (result.status === 'guest') this.registered = null;
+			if (result?.curuser?.loggedin && result.assertion) {
+				this.registered = { name: result.curuser.username, userid: toID(result.curuser.username) };
 				this.handleAssertion(name, result.assertion);
 				this.updateRegExp();
 				return;
 			}
-			const error = result?.actionerror || TL`Error logging in.`;
-			if (passwordOrToken && 'idToken' in passwordOrToken) {
+			const error = result?.actionerror || result?.error || TL`Error logging in.`;
+			if ('idToken' in passwordOrToken) {
 				try {
 					gapi.auth2.getAuthInstance().signOut();
 				} catch {}
 				this.updateLogin({ name, error, needsGoogle: true });
-			} else if (passwordOrToken) {
-				this.updateLogin({ name, error, needsPassword: true });
 			} else {
-				this.updateLogin({ error });
+				this.updateLogin({ name, error, needsPassword: true });
 			}
 		});
 	}
