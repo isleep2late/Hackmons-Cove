@@ -701,7 +701,7 @@ export class DexSearch {
 const CUSTOM_DISGUISES_ONLY = [
 	'pesticize', 'umbranize', 'carbonize', 'specterize', 'fertilize', 'terranate', 'aggregate',
 	'ferronize', 'hydrate', 'pulverize', 'contaminate', 'prophetize', 'vantanate', 'anomalize', 'thunderstorm',
-	'infinityextender', 'questionmemory', 'shadowmemory', 'silvallyquestion', 'silvallyshadow',
+	'infinityextender', 'questionmemory', 'shadowmemory', 'silvallyquestion', 'silvallyshadow', 'marowaklavender', 'marowaklavenderrevealed',
 	'fog', 'fogmachine', 'rainbowmist', 'seaoffire', 'swampify', 'messup',
 	'petrichor', 'hellraiser', 'slog', 'wondrous', 'tricky', 'magical', 'pureintellect',
 	'hazyrock', 'floortile', 'pledgetotem',

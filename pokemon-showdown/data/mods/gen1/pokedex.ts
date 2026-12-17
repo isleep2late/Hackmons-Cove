@@ -425,6 +425,14 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		inherit: true,
 		baseStats: { hp: 60, atk: 80, def: 110, spa: 50, spd: 50, spe: 45 },
 	},
+	marowaklavender: {
+		inherit: true,
+		baseStats: { hp: 60, atk: 80, def: 110, spa: 50, spd: 50, spe: 45 },
+	},
+	marowaklavenderrevealed: {
+		inherit: true,
+		baseStats: { hp: 60, atk: 80, def: 110, spa: 50, spd: 50, spe: 45 },
+	},
 	hitmonlee: {
 		inherit: true,
 		baseStats: { hp: 50, atk: 120, def: 53, spa: 35, spd: 35, spe: 87 },

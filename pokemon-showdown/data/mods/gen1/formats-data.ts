@@ -314,6 +314,14 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	marowak: {
 		tier: "ZU",
 	},
+	marowaklavender: {
+		isNonstandard: "Custom",
+		tier: "Illegal",
+	},
+	marowaklavenderrevealed: {
+		isNonstandard: "Custom",
+		tier: "Illegal",
+	},
 	hitmonlee: {
 		tier: "ZU",
 	},
