@@ -6131,6 +6131,44 @@ export const NN_SPECIES_NEW: any = {
     },
     baseSpecies: "Marowak"
   },
+  "Marowak-Lavender": {
+    types: [
+      "Ground",
+      "Ghost"
+    ],
+    bs: {
+      hp: 60,
+      at: 80,
+      df: 110,
+      sa: 50,
+      sd: 80,
+      sp: 45
+    },
+    weightkg: 45,
+    abilities: {
+      "0": "Rock Head"
+    },
+    baseSpecies: "Marowak"
+  },
+  "Marowak-Lavender-Revealed": {
+    types: [
+      "Ground",
+      "Ghost"
+    ],
+    bs: {
+      hp: 60,
+      at: 80,
+      df: 110,
+      sa: 50,
+      sd: 80,
+      sp: 45
+    },
+    weightkg: 45,
+    abilities: {
+      "0": "Rock Head"
+    },
+    baseSpecies: "Marowak"
+  },
   "Jynx-Mega": {
     types: [
       "Ice",
@@ -14648,11 +14686,6 @@ export const NN_MOVES_NEW: any = {
     type: "Shadow",
     category: "Status"
   },
-  Fog: {
-    bp: 0,
-    type: "Normal",
-    category: "Status"
-  },
   "Floaty Fall": {
     bp: 90,
     type: "Flying",
@@ -15182,6 +15215,1322 @@ export const NN_MOVES_NEW: any = {
     category: "Special",
     zp: 180,
     maxPower: 130
+  },
+  Fog: {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Rainbow Mist": {
+    bp: 0,
+    type: "Water",
+    category: "Status"
+  },
+  "Sea of Fire": {
+    bp: 0,
+    type: "Fire",
+    category: "Status"
+  },
+  Swampify: {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Mess Up": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Acid Armor": {
+    bp: 0,
+    type: "Poison",
+    category: "Status"
+  },
+  "Z-Acupressure": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-After You": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Agility": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Ally Switch": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status",
+    priority: 2
+  },
+  "Z-Amnesia": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Aqua Ring": {
+    bp: 0,
+    type: "Water",
+    category: "Status"
+  },
+  "Z-Aromatherapy": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-Aromatic Mist": {
+    bp: 0,
+    type: "Fairy",
+    category: "Status"
+  },
+  "Z-Attract": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Aurora Veil": {
+    bp: 0,
+    type: "Ice",
+    category: "Status"
+  },
+  "Z-Autotomize": {
+    bp: 0,
+    type: "Steel",
+    category: "Status"
+  },
+  "Z-Baby-Doll Eyes": {
+    bp: 0,
+    type: "Fairy",
+    category: "Status",
+    priority: 1
+  },
+  "Z-Baneful Bunker": {
+    bp: 0,
+    type: "Poison",
+    category: "Status",
+    priority: 4
+  },
+  "Z-Barrier": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Baton Pass": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Belly Drum": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Bestow": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Block": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Bulk Up": {
+    bp: 0,
+    type: "Fighting",
+    category: "Status"
+  },
+  "Z-Calm Mind": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Camouflage": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Captivate": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Celebrate": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Charge": {
+    bp: 0,
+    type: "Electric",
+    category: "Status"
+  },
+  "Z-Charm": {
+    bp: 0,
+    type: "Fairy",
+    category: "Status"
+  },
+  "Z-Coil": {
+    bp: 0,
+    type: "Poison",
+    category: "Status"
+  },
+  "Z-Confide": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    isSound: true
+  },
+  "Z-Confuse Ray": {
+    bp: 0,
+    type: "Ghost",
+    category: "Status"
+  },
+  "Z-Conversion": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Conversion 2": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Copycat": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Cosmic Power": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Cotton Guard": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-Cotton Spore": {
+    bp: 0,
+    type: "Grass",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Crafty Shield": {
+    bp: 0,
+    type: "Fairy",
+    category: "Status",
+    priority: 3
+  },
+  "Z-Curse": {
+    bp: 0,
+    type: "Ghost",
+    category: "Status"
+  },
+  "Z-Dark Void": {
+    bp: 0,
+    type: "Dark",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Defend Order": {
+    bp: 0,
+    type: "Bug",
+    category: "Status"
+  },
+  "Z-Defense Curl": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Defog": {
+    bp: 0,
+    type: "Flying",
+    category: "Status"
+  },
+  "Z-Destiny Bond": {
+    bp: 0,
+    type: "Ghost",
+    category: "Status"
+  },
+  "Z-Detect": {
+    bp: 0,
+    type: "Fighting",
+    category: "Status",
+    priority: 4
+  },
+  "Z-Disable": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Double Team": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Dragon Dance": {
+    bp: 0,
+    type: "Dragon",
+    category: "Status"
+  },
+  "Z-Eerie Impulse": {
+    bp: 0,
+    type: "Electric",
+    category: "Status"
+  },
+  "Z-Electric Terrain": {
+    bp: 0,
+    type: "Electric",
+    category: "Status"
+  },
+  "Z-Electrify": {
+    bp: 0,
+    type: "Electric",
+    category: "Status"
+  },
+  "Z-Embargo": {
+    bp: 0,
+    type: "Dark",
+    category: "Status"
+  },
+  "Z-Encore": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Endure": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    priority: 4
+  },
+  "Z-Entrainment": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Fairy Lock": {
+    bp: 0,
+    type: "Fairy",
+    category: "Status"
+  },
+  "Z-Fake Tears": {
+    bp: 0,
+    type: "Dark",
+    category: "Status"
+  },
+  "Z-Feather Dance": {
+    bp: 0,
+    type: "Flying",
+    category: "Status"
+  },
+  "Z-Flash": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Flatter": {
+    bp: 0,
+    type: "Dark",
+    category: "Status"
+  },
+  "Z-Floral Healing": {
+    bp: 0,
+    type: "Fairy",
+    category: "Status"
+  },
+  "Z-Flower Shield": {
+    bp: 0,
+    type: "Fairy",
+    category: "Status"
+  },
+  "Z-Focus Energy": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Follow Me": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    priority: 3
+  },
+  "Z-Foresight": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Forest's Curse": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-Gastro Acid": {
+    bp: 0,
+    type: "Poison",
+    category: "Status"
+  },
+  "Z-Gear Up": {
+    bp: 0,
+    type: "Steel",
+    category: "Status"
+  },
+  "Z-Geomancy": {
+    bp: 0,
+    type: "Fairy",
+    category: "Status"
+  },
+  "Z-Glare": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Grass Whistle": {
+    bp: 0,
+    type: "Grass",
+    category: "Status",
+    isSound: true
+  },
+  "Z-Grassy Terrain": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-Gravity": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Growl": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    target: "allAdjacentFoes",
+    isSound: true
+  },
+  "Z-Growth": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Grudge": {
+    bp: 0,
+    type: "Ghost",
+    category: "Status"
+  },
+  "Z-Guard Split": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Guard Swap": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Hail": {
+    bp: 0,
+    type: "Ice",
+    category: "Status"
+  },
+  "Z-Happy Hour": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Harden": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Haze": {
+    bp: 0,
+    type: "Ice",
+    category: "Status"
+  },
+  "Z-Heal Bell": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    isSound: true
+  },
+  "Z-Heal Block": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Heal Order": {
+    bp: 0,
+    type: "Bug",
+    category: "Status"
+  },
+  "Z-Heal Pulse": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status",
+    isPulse: true
+  },
+  "Z-Heart Swap": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Helping Hand": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    priority: 5
+  },
+  "Z-Hold Hands": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Hone Claws": {
+    bp: 0,
+    type: "Dark",
+    category: "Status"
+  },
+  "Z-Howl": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    isSound: true
+  },
+  "Z-Hypnosis": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Imprison": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Ingrain": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-Instruct": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Ion Deluge": {
+    bp: 0,
+    type: "Electric",
+    category: "Status",
+    priority: 1
+  },
+  "Z-Iron Defense": {
+    bp: 0,
+    type: "Steel",
+    category: "Status"
+  },
+  "Z-Kinesis": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-King's Shield": {
+    bp: 0,
+    type: "Steel",
+    category: "Status",
+    priority: 4
+  },
+  "Z-Laser Focus": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Leech Seed": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-Leer": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Light Screen": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Lock-On": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Lovely Kiss": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Lucky Chant": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Magic Coat": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status",
+    priority: 4
+  },
+  "Z-Magic Room": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Magnetic Flux": {
+    bp: 0,
+    type: "Electric",
+    category: "Status"
+  },
+  "Z-Magnet Rise": {
+    bp: 0,
+    type: "Electric",
+    category: "Status"
+  },
+  "Z-Mat Block": {
+    bp: 0,
+    type: "Fighting",
+    category: "Status"
+  },
+  "Z-Mean Look": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Meditate": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Me First": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Memento": {
+    bp: 0,
+    type: "Dark",
+    category: "Status"
+  },
+  "Z-Metal Sound": {
+    bp: 0,
+    type: "Steel",
+    category: "Status",
+    isSound: true
+  },
+  "Z-Milk Drink": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Mimic": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Mind Reader": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Minimize": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Miracle Eye": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Mirror Move": {
+    bp: 0,
+    type: "Flying",
+    category: "Status"
+  },
+  "Z-Mist": {
+    bp: 0,
+    type: "Ice",
+    category: "Status"
+  },
+  "Z-Misty Terrain": {
+    bp: 0,
+    type: "Fairy",
+    category: "Status"
+  },
+  "Z-Moonlight": {
+    bp: 0,
+    type: "Fairy",
+    category: "Status"
+  },
+  "Z-Morning Sun": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Mud Sport": {
+    bp: 0,
+    type: "Ground",
+    category: "Status"
+  },
+  "Z-Nasty Plot": {
+    bp: 0,
+    type: "Dark",
+    category: "Status"
+  },
+  "Z-Nightmare": {
+    bp: 0,
+    type: "Ghost",
+    category: "Status"
+  },
+  "Z-Noble Roar": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    isSound: true
+  },
+  "Z-Odor Sleuth": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Pain Split": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Parting Shot": {
+    bp: 0,
+    type: "Dark",
+    category: "Status",
+    isSound: true
+  },
+  "Z-Perish Song": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    isSound: true
+  },
+  "Z-Play Nice": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Poison Gas": {
+    bp: 0,
+    type: "Poison",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Poison Powder": {
+    bp: 0,
+    type: "Poison",
+    category: "Status"
+  },
+  "Z-Powder": {
+    bp: 0,
+    type: "Bug",
+    category: "Status",
+    priority: 1
+  },
+  "Z-Power Split": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Power Swap": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Power Trick": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Protect": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    priority: 4
+  },
+  "Z-Psychic Terrain": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Psycho Shift": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Psych Up": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Purify": {
+    bp: 0,
+    type: "Poison",
+    category: "Status"
+  },
+  "Z-Quash": {
+    bp: 0,
+    type: "Dark",
+    category: "Status"
+  },
+  "Z-Quick Guard": {
+    bp: 0,
+    type: "Fighting",
+    category: "Status",
+    priority: 3
+  },
+  "Z-Quiver Dance": {
+    bp: 0,
+    type: "Bug",
+    category: "Status"
+  },
+  "Z-Rage Powder": {
+    bp: 0,
+    type: "Bug",
+    category: "Status",
+    priority: 3
+  },
+  "Z-Rain Dance": {
+    bp: 0,
+    type: "Water",
+    category: "Status"
+  },
+  "Z-Recover": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Recycle": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Reflect": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Reflect Type": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Refresh": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Rest": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Roar": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    priority: -1,
+    isSound: true
+  },
+  "Z-Rock Polish": {
+    bp: 0,
+    type: "Rock",
+    category: "Status"
+  },
+  "Z-Role Play": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Roost": {
+    bp: 0,
+    type: "Flying",
+    category: "Status"
+  },
+  "Z-Rototiller": {
+    bp: 0,
+    type: "Ground",
+    category: "Status"
+  },
+  "Z-Safeguard": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Sand Attack": {
+    bp: 0,
+    type: "Ground",
+    category: "Status"
+  },
+  "Z-Sandstorm": {
+    bp: 0,
+    type: "Rock",
+    category: "Status",
+    isWind: true
+  },
+  "Z-Scary Face": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Screech": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    isSound: true
+  },
+  "Z-Sharpen": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Shed Tail": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Shell Smash": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Shift Gear": {
+    bp: 0,
+    type: "Steel",
+    category: "Status"
+  },
+  "Z-Shore Up": {
+    bp: 0,
+    type: "Ground",
+    category: "Status"
+  },
+  "Z-Simple Beam": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Sing": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    isSound: true
+  },
+  "Z-Sketch": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Skill Swap": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Slack Off": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Sleep Powder": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-Sleep Talk": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Smokescreen": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Snatch": {
+    bp: 0,
+    type: "Dark",
+    category: "Status",
+    priority: 4
+  },
+  "Z-Soak": {
+    bp: 0,
+    type: "Water",
+    category: "Status"
+  },
+  "Z-Soft-Boiled": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Speed Swap": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Spider Web": {
+    bp: 0,
+    type: "Bug",
+    category: "Status"
+  },
+  "Z-Spikes": {
+    bp: 0,
+    type: "Ground",
+    category: "Status"
+  },
+  "Z-Spiky Shield": {
+    bp: 0,
+    type: "Grass",
+    category: "Status",
+    priority: 4
+  },
+  "Z-Spite": {
+    bp: 0,
+    type: "Ghost",
+    category: "Status"
+  },
+  "Z-Splash": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Spore": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-Spotlight": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    priority: 3
+  },
+  "Z-Stealth Rock": {
+    bp: 0,
+    type: "Rock",
+    category: "Status"
+  },
+  "Z-Sticky Web": {
+    bp: 0,
+    type: "Bug",
+    category: "Status"
+  },
+  "Z-Stockpile": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Strength Sap": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-String Shot": {
+    bp: 0,
+    type: "Bug",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Stun Spore": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-Substitute": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Sunny Day": {
+    bp: 0,
+    type: "Fire",
+    category: "Status"
+  },
+  "Z-Supersonic": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    isSound: true
+  },
+  "Z-Swagger": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Swallow": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Sweet Kiss": {
+    bp: 0,
+    type: "Fairy",
+    category: "Status"
+  },
+  "Z-Sweet Scent": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Switcheroo": {
+    bp: 0,
+    type: "Dark",
+    category: "Status"
+  },
+  "Z-Swords Dance": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Synthesis": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-Tail Glow": {
+    bp: 0,
+    type: "Bug",
+    category: "Status"
+  },
+  "Z-Tail Whip": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Tailwind": {
+    bp: 0,
+    type: "Flying",
+    category: "Status",
+    isWind: true
+  },
+  "Z-Taunt": {
+    bp: 0,
+    type: "Dark",
+    category: "Status"
+  },
+  "Z-Tearful Look": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Teeter Dance": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    target: "allAdjacent"
+  },
+  "Z-Telekinesis": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Teleport": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status",
+    priority: -6
+  },
+  "Z-Thunder Wave": {
+    bp: 0,
+    type: "Electric",
+    category: "Status"
+  },
+  "Z-Tickle": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Topsy-Turvy": {
+    bp: 0,
+    type: "Dark",
+    category: "Status"
+  },
+  "Z-Torment": {
+    bp: 0,
+    type: "Dark",
+    category: "Status"
+  },
+  "Z-Toxic": {
+    bp: 0,
+    type: "Poison",
+    category: "Status"
+  },
+  "Z-Toxic Spikes": {
+    bp: 0,
+    type: "Poison",
+    category: "Status"
+  },
+  "Z-Toxic Thread": {
+    bp: 0,
+    type: "Poison",
+    category: "Status"
+  },
+  "Z-Transform": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Trick": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Trick-or-Treat": {
+    bp: 0,
+    type: "Ghost",
+    category: "Status"
+  },
+  "Z-Trick Room": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status",
+    priority: -7
+  },
+  "Z-Venom Drench": {
+    bp: 0,
+    type: "Poison",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Water Sport": {
+    bp: 0,
+    type: "Water",
+    category: "Status"
+  },
+  "Z-Whirlwind": {
+    bp: 0,
+    type: "Normal",
+    category: "Status",
+    priority: -1,
+    isWind: true
+  },
+  "Z-Wide Guard": {
+    bp: 0,
+    type: "Rock",
+    category: "Status",
+    priority: 3
+  },
+  "Z-Will-O-Wisp": {
+    bp: 0,
+    type: "Fire",
+    category: "Status"
+  },
+  "Z-Wish": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Withdraw": {
+    bp: 0,
+    type: "Water",
+    category: "Status"
+  },
+  "Z-Wonder Room": {
+    bp: 0,
+    type: "Psychic",
+    category: "Status"
+  },
+  "Z-Work Up": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Worry Seed": {
+    bp: 0,
+    type: "Grass",
+    category: "Status"
+  },
+  "Z-Yawn": {
+    bp: 0,
+    type: "Normal",
+    category: "Status"
+  },
+  "Z-Shadow Down": {
+    bp: 0,
+    type: "Shadow",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Shadow Mist": {
+    bp: 0,
+    type: "Shadow",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Shadow Panic": {
+    bp: 0,
+    type: "Shadow",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Shadow Hold": {
+    bp: 0,
+    type: "Shadow",
+    category: "Status",
+    target: "allAdjacentFoes"
+  },
+  "Z-Shadow Half": {
+    bp: 0,
+    type: "Shadow",
+    category: "Status"
+  },
+  "Z-Shadow Shed": {
+    bp: 0,
+    type: "Shadow",
+    category: "Status"
+  },
+  "Z-Shadow Sky": {
+    bp: 0,
+    type: "Shadow",
+    category: "Status"
+  },
+  "Z-TM02": {
+    bp: 0,
+    type: "???",
+    category: "Status"
+  },
+  "Z-TM05": {
+    bp: 0,
+    type: "???",
+    category: "Status"
+  },
+  "Z-TM26": {
+    bp: 0,
+    type: "???",
+    category: "Status"
+  },
+  "Z-TM41": {
+    bp: 0,
+    type: "???",
+    category: "Status"
+  },
+  "Z-TM52": {
+    bp: 0,
+    type: "???",
+    category: "Status"
   }
 };
 
@@ -15210,10 +16559,12 @@ export const NN_ITEMS_EXTRA: string[] = [
   "Fire Tail",
   "Fire Wing",
   "Flee Feather",
+  "Floor Tile",
   "Focus Orb",
   "Fossil Shard",
   "Gross Garbage",
   "Guard Thread",
+  "Hazy Rock",
   "Heart Stone",
   "Ice Fang",
   "Ice Wing",
@@ -15229,6 +16580,7 @@ export const NN_ITEMS_EXTRA: string[] = [
   "Mom's Love",
   "Mystic Petal",
   "Peat Block",
+  "Pledge Totem",
   "Poison Fang",
   "Poison Stone",
   "Power Bracer SW",

@@ -1563,6 +1563,17 @@ export const Dex = new class implements ModdedDex {
 				shiny: !!options.shiny,
 			};
 		}
+		if (species.id === 'marowaklavender' || species.id === 'marowaklavenderrevealed') {
+			const protocol = (window.document?.location?.protocol !== 'http:') ? 'https:' : '';
+			const host = window.Config ? Config.routes.client : 'beta.hackmons.com';
+			const base: any = this.getSpriteData('Marowak', isFront, { ...options, gen: 1, mod: undefined, shiny: false });
+			return {
+				...base,
+				gen: mechanicsGen,
+				url: `${protocol}//${host}/sprites/phnn/${species.id}${isFront ? '' : '-back'}.png`,
+				shiny: !!options.shiny,
+			};
+		}
 		const phnnMeta = phnnSpriteMeta[species.id] || (window as any).PhnnLocalSprites?.spriteMeta?.[species.id];
 		if (phnnMeta) {
 			const protocol = (window.document?.location?.protocol !== 'http:') ? 'https:' : '';
@@ -1891,6 +1902,18 @@ export const Dex = new class implements ModdedDex {
 				spriteDir: 'sprites/glitch',
 				x: Math.max(0, Math.floor((96 - size) / 2)),
 				y: Math.max(0, Math.floor((96 - size) / 2)),
+				pixelated: true,
+				customPrefix: `${protocol}//${host}/`,
+			};
+		}
+		if (species.id === 'marowaklavender' || species.id === 'marowaklavenderrevealed') {
+			const protocol = (window.document?.location?.protocol !== 'http:') ? 'https:' : '';
+			const host = window.Config ? Config.routes.client : 'beta.hackmons.com';
+			return {
+				spriteid: species.id,
+				spriteDir: 'sprites/phnn',
+				x: 0,
+				y: 0,
 				pixelated: true,
 				customPrefix: `${protocol}//${host}/`,
 			};

@@ -994,7 +994,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 	customdisguisesexclusives: {
 		effectType: 'ValidatorRule',
 		name: 'Custom Disguises Exclusives',
-		desc: "The -ate abilities for every type, Thunderstorm, Fog, Fog Machine, Rainbow Mist, Sea of Fire, Swampify, Mess Up, the Z-status moves, Petrichor, Hell Raiser, Slog, Wondrous, Tricky, Magical, Pure Intellect, Infinity Extender, Hazy Rock, Floor Tile, Pledge Totem, Question Memory, Shadow Memory, Silvally-Question and Silvally-Shadow are legal only in Custom Disguises. Gen 1 has no weather, so Thunderstorm, Fog, Fog Machine and Hazy Rock are not in its Custom Disguises.",
+		desc: "The -ate abilities for every type, Thunderstorm, Fog, Fog Machine, Rainbow Mist, Sea of Fire, Swampify, Mess Up, the Z-status moves, Petrichor, Hell Raiser, Slog, Wondrous, Tricky, Magical, Pure Intellect, Infinity Extender, Hazy Rock, Floor Tile, Pledge Totem, Question Memory, Shadow Memory, Silvally-Question, Silvally-Shadow and Marowak-Lavender are legal only in Custom Disguises. Gen 1 has no weather, so Thunderstorm, Fog, Fog Machine and Hazy Rock are not in its Custom Disguises.",
 		onValidateSet(set, format) {
 			const cdAbilities = [
 				'pesticize', 'umbranize', 'carbonize', 'specterize', 'fertilize', 'terranate', 'aggregate',
@@ -1003,7 +1003,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 			];
 			const cdMoves = ['thunderstorm', 'fog', 'rainbowmist', 'seaoffire', 'swampify', 'messup'];
 			const cdItems = ['infinityextender', 'questionmemory', 'shadowmemory', 'hazyrock', 'floortile', 'pledgetotem'];
-			const cdSpecies = ['silvallyquestion', 'silvallyshadow'];
+			const cdSpecies = ['silvallyquestion', 'silvallyshadow', 'marowaklavender', 'marowaklavenderrevealed'];
 			const needsWeather = ['thunderstorm', 'fog', 'fogmachine', 'hazyrock'];
 			const isCD = format.id.includes('customdisguises');
 			const noWeather = isCD && this.dex.gen < 2;

@@ -801,6 +801,14 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		tier: "Illegal",
 		natDexTier: "RU",
 	},
+	marowaklavender: {
+		isNonstandard: "Custom",
+		tier: "Illegal",
+	},
+	marowaklavenderrevealed: {
+		isNonstandard: "Custom",
+		tier: "Illegal",
+	},
 	tyrogue: {
 		tier: "LC",
 	},

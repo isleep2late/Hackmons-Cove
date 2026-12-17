@@ -808,6 +808,14 @@ export const FormatsData: import('../sim/dex-species').SpeciesFormatsDataTable =
 		isNonstandard: "Past",
 		tier: "Illegal",
 	},
+	marowaklavender: {
+		isNonstandard: "Custom",
+		tier: "Illegal",
+	},
+	marowaklavenderrevealed: {
+		isNonstandard: "Custom",
+		tier: "Illegal",
+	},
 	tyrogue: {
 		tier: "LC",
 	},

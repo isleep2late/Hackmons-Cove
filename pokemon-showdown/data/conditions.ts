@@ -874,6 +874,25 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 			return [type];
 		},
 	},
+	marowak: {
+		name: 'Marowak',
+		onDamage(damage, target, source, effect) {
+			if (target.species.id !== 'marowaklavender' || effect?.effectType !== 'Move') return;
+			if (damage > 0 && source && source !== target) target.m.lavenderHit = true;
+		},
+		onUpdate(pokemon) {
+			if (!pokemon.m.lavenderHit) return;
+			pokemon.m.lavenderHit = false;
+			if (pokemon.species.id !== 'marowaklavender' || pokemon.transformed) return;
+			if (pokemon.illusion || pokemon.set.disguise) return;
+			const revealed = this.dex.species.get('Marowak-Lavender-Revealed');
+			pokemon.setSpecies(revealed, this.effect);
+			pokemon.baseSpecies = revealed;
+			pokemon.details = pokemon.getUpdatedDetails();
+			this.add('detailschange', pokemon, pokemon.details);
+			this.add('-message', 'The ghost was revealed to be Marowak!');
+		},
+	},
 	silvally: {
 		name: 'Silvally',
 		onTypePriority: 1,

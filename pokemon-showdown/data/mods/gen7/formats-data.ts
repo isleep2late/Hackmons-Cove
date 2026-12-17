@@ -536,6 +536,14 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		tier: "RU",
 		doublesTier: "DUU",
 	},
+	marowaklavender: {
+		isNonstandard: "Custom",
+		tier: "Illegal",
+	},
+	marowaklavenderrevealed: {
+		isNonstandard: "Custom",
+		tier: "Illegal",
+	},
 	tyrogue: {
 		tier: "LC",
 	},
