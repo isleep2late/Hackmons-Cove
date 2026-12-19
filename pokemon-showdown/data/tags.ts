@@ -8,6 +8,12 @@ export interface TagData {
 	genericNumCol?: (thing: Species | Move | Item | Ability) => number;
 }
 
+export function isPlainGlitch(species: Species): boolean {
+	if (species.isNonstandard !== 'Glitch') return false;
+	if (species.types.includes('???') || species.types.includes('Bird')) return false;
+	return species.bst <= 720;
+}
+
 export const Tags: { [id: IDEntry]: TagData } = {
 	// Categories
 	// ----------
@@ -331,6 +337,10 @@ export const Tags: { [id: IDEntry]: TagData } = {
 	glitch: {
 		name: "Glitch",
 		genericFilter: thing => thing.isNonstandard === 'Glitch',
+	},
+	plainglitch: {
+		name: "Plain Glitch",
+		speciesFilter: species => isPlainGlitch(species),
 	},
 	glitchgen1: {
 		name: "Glitch Gen 1",

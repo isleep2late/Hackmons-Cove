@@ -6,6 +6,7 @@ import {
 } from "../sim/romhack-formats";
 import { ENIGMA_REMOVERS, enigmaGen3Pair, itemClauseKey } from "../sim/enigma";
 import { installMoveOverrides } from "../sim/move-suffix";
+import { isPlainGlitch } from "./tags";
 
 const PHNN_EVO_AVAILABLE = new Set([null, undefined, 'Past', 'Unobtainable']);
 
@@ -797,9 +798,10 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 	standardrosterclause: {
 		effectType: 'ValidatorRule',
 		name: 'Standard Roster Clause',
-		desc: "Only allows species that are usable in Gen 7, 8, or 9 Pure Hackmons.",
+		desc: "Only allows species that are usable in Gen 7, 8, or 9 Pure Hackmons, plus the glitch Pok&eacute;mon that have ordinary types and a base stat total of 720 or less.",
 		onValidateSet(set) {
 			const species = this.dex.species.get(set.species);
+			if (isPlainGlitch(species)) return;
 			if (
 				species.num <= 0 || species.forme === 'SW' || species.types.includes('Shadow') ||
 				['CAP', 'Future'].includes(species.isNonstandard as string)
@@ -994,18 +996,41 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 	customdisguisesexclusives: {
 		effectType: 'ValidatorRule',
 		name: 'Custom Disguises Exclusives',
-		desc: "The -ate abilities for every type, Thunderstorm, Fog, Fog Machine, Rainbow Mist, Sea of Fire, Swampify, Mess Up, the Z-status moves, Petrichor, Hell Raiser, Slog, Wondrous, Tricky, Magical, Pure Intellect, Infinity Extender, Hazy Rock, Floor Tile, Pledge Totem, Question Memory, Shadow Memory, Silvally-Question, Silvally-Shadow and Marowak-Lavender are legal only in Custom Disguises. Gen 1 has no weather, so Thunderstorm, Fog, Fog Machine and Hazy Rock are not in its Custom Disguises.",
+		desc: "Custom content is legal only where it fits. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises: Marowak-Lavender, the -ate abilities for ordinary types, Pure Intellect, Petrichor, Wondrous, Tricky, Magical, Thunderstorm, Rainbow Mist, Sea of Fire, Swampify, Floor Tile and Pledge Totem. Legal in No Nerfs Extended and Custom Disguises: Vantanate, Anomalize, Silvally-Shadow, Silvally-Question, Shadow Memory, Question Memory, Fog, Fog Machine, Hazy Rock, Hell Raiser, Slog and Mess Up. Legal only in Custom Disguises: Infinity Extender and the Z-status moves. Gen 1 has no weather, so Thunderstorm, Fog, Fog Machine and Hazy Rock are not in its Custom Disguises.",
 		onValidateSet(set, format) {
-			const cdAbilities = [
-				'pesticize', 'umbranize', 'carbonize', 'specterize', 'fertilize', 'terranate', 'aggregate',
-				'ferronize', 'hydrate', 'pulverize', 'contaminate', 'prophetize', 'vantanate', 'anomalize',
-				'fogmachine', 'petrichor', 'hellraiser', 'slog', 'wondrous', 'tricky', 'magical', 'pureintellect',
-			];
-			const cdMoves = ['thunderstorm', 'fog', 'rainbowmist', 'seaoffire', 'swampify', 'messup'];
-			const cdItems = ['infinityextender', 'questionmemory', 'shadowmemory', 'hazyrock', 'floortile', 'pledgetotem'];
-			const cdSpecies = ['silvallyquestion', 'silvallyshadow', 'marowaklavender', 'marowaklavenderrevealed'];
+			const STANDARD = 1;
+			const EXTENDED = 2;
+			const CUSTOM = 3;
+			const abilityLevels: { [id: string]: number } = {
+				pesticize: STANDARD, umbranize: STANDARD, carbonize: STANDARD, specterize: STANDARD, fertilize: STANDARD,
+				terranate: STANDARD, aggregate: STANDARD, ferronize: STANDARD, hydrate: STANDARD, pulverize: STANDARD,
+				contaminate: STANDARD, prophetize: STANDARD, pureintellect: STANDARD, petrichor: STANDARD,
+				wondrous: STANDARD, tricky: STANDARD, magical: STANDARD,
+				vantanate: EXTENDED, anomalize: EXTENDED, fogmachine: EXTENDED, hellraiser: EXTENDED, slog: EXTENDED,
+			};
+			const moveLevels: { [id: string]: number } = {
+				thunderstorm: STANDARD, rainbowmist: STANDARD, seaoffire: STANDARD, swampify: STANDARD,
+				fog: EXTENDED, messup: EXTENDED,
+			};
+			const itemLevels: { [id: string]: number } = {
+				floortile: STANDARD, pledgetotem: STANDARD,
+				questionmemory: EXTENDED, shadowmemory: EXTENDED, hazyrock: EXTENDED,
+				infinityextender: CUSTOM,
+			};
+			const speciesLevels: { [id: string]: number } = {
+				marowaklavender: STANDARD, marowaklavenderrevealed: STANDARD,
+				silvallyquestion: EXTENDED, silvallyshadow: EXTENDED,
+			};
 			const needsWeather = ['thunderstorm', 'fog', 'fogmachine', 'hazyrock'];
 			const isCD = format.id.includes('customdisguises');
+			const level = isCD ? CUSTOM : format.id.startsWith('gen9nonerfsextended') ? EXTENDED :
+				format.id.startsWith('gen9nonerfsstandard') ? STANDARD : 0;
+			const where = [
+				'',
+				'No Nerfs Standard, No Nerfs Extended and Custom Disguises',
+				'No Nerfs Extended and Custom Disguises',
+				'Custom Disguises',
+			];
 			const noWeather = isCD && this.dex.gen < 2;
 			const abilities = [set.ability, ...(set.phAbilities || '').split('/')].map(a => this.dex.toID(a)).filter(Boolean);
 			const moves = (set.moves || []).map(m => this.dex.toID(m));
@@ -1014,29 +1039,26 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 			const items = [set.item, ...(set.phItems || '').split('/')].map(
 				i => (this.dex.items.get(i).enigmaBase || this.dex.toID(i)) as ID
 			).filter(Boolean);
-			const refuse = (kind: string, id: string, label: string) => {
-				if (!isCD) {
-					problems.push(`${name}'s ${kind} ${label} is only allowed in Custom Disguises.`);
+			const refuse = (kind: string, id: string, label: string, needed: number | undefined) => {
+				if (!needed) return;
+				if (level < needed) {
+					problems.push(`${name}'s ${kind} ${label} is only allowed in ${where[needed]}.`);
 				} else if (noWeather && needsWeather.includes(id)) {
 					problems.push(`${name}'s ${kind} ${label} does not exist in Gen 1, which has no weather.`);
 				}
 			};
-			for (const id of items) {
-				if (cdItems.includes(id)) refuse('item', id, this.dex.items.get(id).name);
-			}
+			for (const id of items) refuse('item', id, this.dex.items.get(id).name, itemLevels[id]);
 			const speciesIds = [set.species, set.disguise].map(s => this.dex.toID(s)).filter(Boolean);
 			for (const id of speciesIds) {
-				if (cdSpecies.includes(id) && !isCD) {
-					problems.push(`${this.dex.species.get(id).name} is only allowed in Custom Disguises.`);
+				const needed = speciesLevels[id];
+				if (needed && level < needed) {
+					problems.push(`${this.dex.species.get(id).name} is only allowed in ${where[needed]}.`);
 				}
 			}
-			for (const id of abilities) {
-				if (cdAbilities.includes(id)) refuse('ability', id, this.dex.abilities.get(id).name);
-			}
+			for (const id of abilities) refuse('ability', id, this.dex.abilities.get(id).name, abilityLevels[id]);
 			for (const id of moves) {
-				if (cdMoves.includes(id) || (this.dex.moves.get(id) as any).zStatusOf) {
-					refuse('move', id, this.dex.moves.get(id).name);
-				}
+				const needed = (this.dex.moves.get(id) as any).zStatusOf ? CUSTOM : moveLevels[id];
+				refuse('move', id, this.dex.moves.get(id).name, needed);
 			}
 			return problems;
 		},

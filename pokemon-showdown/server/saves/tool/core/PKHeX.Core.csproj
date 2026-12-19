@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>PKHeX.Core</AssemblyName>
+		<RootNamespace>PKHeX.Core</RootNamespace>
+		<LangVersion>14</LangVersion>
+		<Nullable>enable</Nullable>
+		<NeutralLanguage>en</NeutralLanguage>
+		<EnableDefaultItems>false</EnableDefaultItems>
+		<ImplicitUsings>false</ImplicitUsings>
+		<IsTrimmable>false</IsTrimmable>
+		<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+		<NoWarn>$(NoWarn);CS1591</NoWarn>
+	</PropertyGroup>
+
+	<Target Name="CheckPKHeXSource" BeforeTargets="BeforeBuild">
+		<Error Condition="!Exists('$(PKHeXCoreSourceDir)PKHeX.Core.csproj')"
+		       Text="Pass -p:PKHeXCoreSourceDir=/path/to/Un-Nerf-Compendium/PKHaX/PKHeX.Core/ (with the trailing slash)." />
+	</Target>
+
+	<ItemGroup>
+		<Compile Include="$(PKHeXCoreSourceDir)**\*.cs"
+		         Exclude="$(PKHeXCoreSourceDir)obj\**\*.cs;$(PKHeXCoreSourceDir)bin\**\*.cs"
+		         Link="%(RecursiveDir)%(Filename)%(Extension)" />
+		<EmbeddedResource Include="$(PKHeXCoreSourceDir)Resources\**\*"
+		                  Link="Resources\%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="ZstdSharp.Port" Version="0.8.8" />
+	</ItemGroup>
+
+</Project>

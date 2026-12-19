@@ -477,6 +477,7 @@
 			}
 			buf += '<p><button name="newTop" value="team" class="button big"><i class="fa fa-plus-circle"></i> ' + newTeamButtonText + '</button> ' +
 				'<button name="newTop" value="box" class="button big"><i class="fa fa-archive"></i> New Box</button> ' +
+				'<button name="saveFile" class="button big"><i class="fa fa-floppy-o"></i> Game save file</button> ' +
 				'<input type="text" id="teamSearchBar" name="search" class="textbox searchinput" value="' + this.curSearchVal + '" placeholder="search teams"/></p>';
 
 			buf += '<ul class="teamlist">';
@@ -939,6 +940,9 @@
 
 			teams.push(newTeam);
 			this.edit(teams.length - 1);
+		},
+		saveFile: function () {
+			if (window.SaveFiles) window.SaveFiles.open();
 		},
 		newTop: function (type) {
 			var newTeam = this.createTeam(null, type === "box");

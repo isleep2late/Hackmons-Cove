@@ -1043,7 +1043,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 	},
 	{
 		name: "[Gen 9 No Nerfs] Standard",
-		desc: "Pure Hackmons where Pokemon are at the highest power level across all their available generations. Only species usable in Gen 7, 8, or 9 Pure Hackmons are allowed. Level 100.",
+		desc: "Pure Hackmons where Pokemon are at the highest power level across all their available generations. Only species usable in Gen 7, 8, or 9 Pure Hackmons are allowed, plus Jynx-Mega, Marowak-Lavender and the glitch Pokemon with ordinary types and a base stat total of 720 or less. Level 100.",
 		mod: 'phnn',
 		battle: {trunc: Math.trunc},
 		ruleset: ['HP Percentage Mod', 'Cancel Mod', 'Endless Battle Clause', 'Team Preview', 'Data Preview', 'Species Clause', 'Evasion Clause', 'Freeze Clause Mod', 'Sleep Moves Clause', 'Shadow Tera Clause', 'No Alphas', 'Standard Roster Clause', 'Enigma Items Mod', 'Enigma Parameters'],
@@ -1057,7 +1057,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			'Shadow Rush', 'Shadow Blast', 'Shadow Blitz', 'Shadow Break', 'Shadow End',
 			'Shadow Bolt', 'Shadow Chill', 'Shadow Fire', 'Shadow Storm', 'Shadow Wave', 'Shadow Rave',
 			'Shadow Down', 'Shadow Mist', 'Shadow Panic', 'Shadow Hold', 'Shadow Half', 'Shadow Shed', 'Shadow Sky',
-			'Glitch', 'Jynx-Mega', 'Jynxite',
+			'Glitch',
 			'Venusaur-Gmax', 'Charizard-Gmax', 'Blastoise-Gmax', 'Butterfree-Gmax', 'Pikachu-Gmax', 'Meowth-Gmax',
 			'Machamp-Gmax', 'Gengar-Gmax', 'Kingler-Gmax', 'Lapras-Gmax', 'Eevee-Gmax', 'Snorlax-Gmax',
 			'Garbodor-Gmax', 'Melmetal-Gmax', 'Rillaboom-Gmax', 'Cinderace-Gmax', 'Inteleon-Gmax', 'Corviknight-Gmax',
@@ -1072,7 +1072,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			'Pikachu-Cosplay', 'Pikachu-Rock-Star', 'Pikachu-Belle', 'Pikachu-Pop-Star', 'Pikachu-PhD', 'Pikachu-Libre',
 			'Pichu-Spiky-eared', 'Ogerpon-Wellspring-Tera', 'Ogerpon-Hearthflame-Tera', 'Ogerpon-Cornerstone-Tera',
 		],
-		unbanlist: ['Past', 'Unobtainable'],
+		unbanlist: ['Past', 'Unobtainable', 'Plain Glitch'],
 	},
 	{
 		name: "[Gen 9 No Nerfs] Extended",

@@ -34,23 +34,25 @@ type BattleDesc = {
 };
 export class BattlesRoom extends PSRoom {
 	override readonly classType = 'battles';
-	/** null means still loading */
 	format = '';
-	filters = '';
+	minElo = '';
+	usernamePrefix = '';
+	/** null means still loading */
 	battles: BattleDesc[] | null = null;
 	constructor(options: RoomOptions) {
 		super(options);
 		this.refresh();
 	}
-	setFormat(format: string) {
-		if (format === this.format) return this.refresh();
-		this.battles = null;
+	setFilters(format: string, minElo: string, usernamePrefix: string) {
 		this.format = format;
+		this.minElo = minElo;
+		this.usernamePrefix = usernamePrefix;
+		this.battles = null;
 		this.update(null);
 		this.refresh();
 	}
 	refresh() {
-		PS.send(`/cmd roomlist ${toID(this.format)}, ${this.filters}`);
+		PS.send(`/cmd roomlist ${toID(this.format)},${this.minElo},${this.usernamePrefix}`);
 	}
 }
 
@@ -68,15 +70,20 @@ class BattlesPanel extends PSRoomPanel<BattlesRoom> {
 		this.props.room.refresh();
 	};
 	changeFormat = (e: Event) => {
+		const room = this.props.room;
 		const value = (e.target as HTMLButtonElement).value;
-		this.props.room.setFormat(value);
+		room.setFilters(value, room.minElo, room.usernamePrefix);
 	};
 	applyFilters = (e: Event) => {
 		e.preventDefault();
-		const minElo = this.base?.querySelector<HTMLInputElement>(`select[name=elofilter]`)?.value;
-		const searchPrefix = this.base?.querySelector<HTMLInputElement>(`input[name=prefixsearch]`)?.value;
-		this.props.room.filters = `${minElo || ''},${searchPrefix || ''}`;
-		this.refresh();
+		const room = this.props.room;
+		const minElo = this.base!.querySelector<HTMLSelectElement>('select[name=elofilter]')!.value;
+		const prefix = this.base!.querySelector<HTMLInputElement>('input[name=prefixsearch]')!.value;
+		room.setFilters(room.format, minElo, toID(prefix));
+	};
+	clearFilters = () => {
+		this.base!.querySelector('form')!.reset();
+		this.props.room.setFilters('', '', '');
 	};
 	renderBattleLink(battle: BattleDesc) {
 		const format = battle.id.split('-')[1];
@@ -107,11 +114,11 @@ class BattlesPanel extends PSRoomPanel<BattlesRoom> {
 
 				<p>
 					<label class="label">{TL.label(TL`Format`)}</label>
-					<FormatDropdown onChange={this.changeFormat} placeholder={TL`(All formats)`} />
+					<FormatDropdown format={room.format} onChange={this.changeFormat} placeholder={TL`(All formats)`} />
 				</p>
 				<label class="label">
-					{TL.label(TL`Minimum Elo`)}<select name="elofilter" class="select" onChange={this.applyFilters}>
-						<option value="none">{TL`None`}</option><option value="1100">1100</option><option value="1300">1300</option>
+					{TL.label(TL`Minimum Elo`)}<select name="elofilter" class="select" value={room.minElo} onChange={this.applyFilters}>
+						<option value="">{TL`None`}</option><option value="1100">1100</option><option value="1300">1300</option>
 						<option value="1500">1500</option><option value="1700">1700</option><option value="1900">1900</option>
 					</select>
 				</label>
@@ -124,6 +131,11 @@ class BattlesPanel extends PSRoomPanel<BattlesRoom> {
 				</form>
 				<div class="list">{!room.battles ? (
 					<p>{TL`Loading...`}</p>
+				) : !room.battles.length && (room.format || room.minElo || room.usernamePrefix) ? (
+					<p>
+						{TL`No battles match your filters.`} {}
+						<button class="button" onClick={this.clearFilters}>{TL`[Clear filters]`}</button>
+					</p>
 				) : !room.battles.length ? (
 					<p>{TL`No battles are going on`}</p>
 				) : (<>
@@ -148,6 +160,8 @@ export class BattleRoom extends ChatRoom {
 	declare challengedFormat: null;
 
 	override battle: Battle = null!;
+	/** Paused when not in a visible tab. */
+	resumeWhenVisible = false;
 	/** null if spectator, otherwise current player's info */
 	side: BattleRequestSideInfo | null = null;
 	request: BattleRequest | null = null;
@@ -371,7 +385,9 @@ export class BattleRoom extends ChatRoom {
 				const players = replay.players.length === 2 ? TL`${player1} vs. ${player2}` : replay.players.join(' vs. ');
 				this.title = `[${replay.format}] ${players}`;
 				this.battle.stepQueue = replay.log.split('\n');
+				this.battle.isReplay = true;
 				this.battle.atQueueEnd = false;
+				this.resumeWhenVisible = false;
 				this.battle.pause();
 				this.battle.seekTurn(0);
 				this.connectMode = null;
@@ -527,13 +543,9 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 				html = html.slice(0, index3);
 				html = html.replace(/\\\//g, '/');
 
-				PS.join(`battle-uploaded-${roomNum}` as RoomID);
-				const room = PS.rooms[`battle-uploaded-${roomNum}`] as BattleRoom;
-				if (!room) return;
-
-				room.title = title;
-				room.connectMode = null;
-				PS.receive(`>battle-uploaded-${roomNum}\n${html}`);
+				const roomid = `battle-uploaded-${roomNum}` as RoomID;
+				PS.join(roomid, { title, connectMode: null });
+				PS.receive(`>${roomid}\n${html}`);
 			});
 			return true;
 		}
@@ -634,6 +646,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 		const $elem = $(this.base!);
 		const battle = (room.battle ||= new Battle({
 			id: room.id as any,
+			isReplay: room.connectMode === null,
 			$frame: $elem.find('.battle'),
 			$logFrame: $elem.find('.battle-log'),
 		}));
@@ -652,12 +665,25 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 			if (speed === 'off' && !battle.atQueueEnd) battle.seekTurn(Infinity);
 		}));
 		room.onRequest = request => (this as any).receiveRequest(request); // showdex compat
-		room.receiveBatch([]);
 		super.componentDidMount();
+		room.receiveBatch([]);
 		this.forceUpdate();
 		if (!PS.prefs.spectatefromstart) battle.seekTurn(Infinity);
 		if (PS.prefs.autohardcore) {
 			battle.setHardcoreMode(true);
+		}
+	}
+	override componentDidUpdate() {
+		super.componentDidUpdate();
+		const room = this.props.room;
+		this.updateInfiniteShown();
+		if (!PS.isVisible(room)) {
+			if (room.battle.paused) return;
+			room.resumeWhenVisible = true;
+			room.battle.pause();
+		} else if (room.resumeWhenVisible) {
+			room.resumeWhenVisible = false;
+			room.battle.play();
 		}
 	}
 	override componentWillUnmount() {
@@ -667,8 +693,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 		super.componentWillUnmount();
 	}
 	infiniteShown = false;
-	override componentDidUpdate() {
-		super.componentDidUpdate();
+	updateInfiniteShown() {
 		const room = this.props.room;
 		const infiniteShown = !!room.battle?.atQueueEnd && !!room.infiniteState();
 		if (infiniteShown && !this.infiniteShown) {
@@ -1773,6 +1798,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 		this.updateLayout();
 		const room = this.props.room;
 		const id = `room-${room.id}`;
+		const logClass = 'battle-log hasuserlist' + (room.isPlaying() || room.battle?.hardcoreMode ? '' : ' battle-seekable');
 		const hardcoreStyle = room.battle?.hardcoreMode ? <style
 			dangerouslySetInnerHTML={{ __html: `#${id} .battle .turn, #${id} .battle-history { display: none !important; }` }}
 		></style> : null;
@@ -1786,7 +1812,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 			return <PSPanelWrapper room={room} focusClick noScroll="hidden">
 				{hardcoreStyle}
 				<ChatLog
-					class="battle-log hasuserlist battle-log-toolbar" room={room} noSubscription hasPreempt bottom={0}
+					class={`${logClass} battle-log-toolbar`} room={room} noSubscription hasPreempt bottom={0}
 				>
 					<ChatTextEntry room={room} onMessage={this.send} onKey={this.onKey} left={0} tinyLayout={room.width < 400} />
 					<div style={`height:${battleHeight}px;width:${battleWidth}px;margin: 0 auto;position:relative`}>
@@ -1824,7 +1850,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 					{this.renderControls(true)}
 				</div>}
 				<ChatLog
-					class="battle-log hasuserlist battle-log-toolbar" room={room} top={battleHeight} noSubscription hasPreempt
+					class={`${logClass} battle-log-toolbar`} room={room} top={battleHeight} noSubscription hasPreempt
 				>
 					<div
 						class={`battle-controls${room.width > 660 ? ' wide-controls' : ''}`}
@@ -1869,7 +1895,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 					</div>
 				</div>
 				<div style={!showingChat ? 'display:none;' : ''}>
-					<ChatLog class="battle-log hasuserlist" room={room} noSubscription hasPreempt />
+					<ChatLog class={logClass} room={room} noSubscription hasPreempt />
 					<ChatTextEntry room={room} onMessage={this.send} onKey={this.onKey} tinyLayout />
 					<ChatUserList room={room} minimized />
 				</div>
@@ -1910,7 +1936,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 				</div>
 			</div>
 			<ChatLog
-				class="battle-log hasuserlist" room={room} left={battleWidth} noSubscription hasPreempt
+				class={logClass} room={room} left={battleWidth} noSubscription hasPreempt
 			>
 				{}
 			</ChatLog>
