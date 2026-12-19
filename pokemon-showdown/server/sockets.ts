@@ -347,6 +347,10 @@ export class ServerStream extends Streams.ObjectReadWriteStream<string> {
 					(require('./romhacks') as typeof import('./romhacks')).handleRequest(req, res);
 					return;
 				}
+				if (req.url?.startsWith('/saves/')) {
+					(require('./saves') as typeof import('./saves')).handleRequest(req, res);
+					return;
+				}
 				req.resume();
 				req.addListener('end', () => {
 					if (config.customhttpresponse?.(req, res)) {

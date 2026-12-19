@@ -876,7 +876,7 @@ function clientAddress(req: http.IncomingMessage): string {
 	return direct;
 }
 
-function addressKey(req: http.IncomingMessage): string {
+export function addressKey(req: http.IncomingMessage): string {
 	const ip = clientAddress(req).split('%')[0].toLowerCase();
 	const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(ip);
 	if (mapped) return mapped[1];
@@ -891,7 +891,7 @@ function addressKey(req: http.IncomingMessage): string {
 	return `${prefix}:${fourth}00::/56`;
 }
 
-function originAllowed(req: http.IncomingMessage): boolean {
+export function originAllowed(req: http.IncomingMessage): boolean {
 	const origin = req.headers.origin;
 	if (!origin) return true;
 	const site = (host: string) => host.split(':')[0].toLowerCase().split('.').slice(-2).join('.');

@@ -8884,7 +8884,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		gen: 2,
 		isNonstandard: "Custom",
 		shortDesc: "Holder's use of Fog lasts 8 turns instead of 5.",
-		desc: "When the holder sets Fog with the move, the fog lasts 8 turns instead of 5. Custom Disguises only.",
+		desc: "When the holder sets Fog with the move, the fog lasts 8 turns instead of 5. Legal in No Nerfs Extended and Custom Disguises.",
 	},
 	floortile: {
 		name: "Floor Tile",
@@ -8896,7 +8896,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		gen: 2,
 		isNonstandard: "Custom",
 		shortDesc: "Holder's Trick Room, Magic Room and Wonder Room last 8 turns.",
-		desc: "Trick Room, Magic Room and Wonder Room set by the holder, by move or by ability, last 8 turns instead of 5. Custom Disguises only.",
+		desc: "Trick Room, Magic Room and Wonder Room set by the holder, by move or by ability, last 8 turns instead of 5. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 	},
 	pledgetotem: {
 		name: "Pledge Totem",
@@ -8908,7 +8908,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		gen: 2,
 		isNonstandard: "Custom",
 		shortDesc: "Holder's rainbow, sea of fire and swamp last 8 turns.",
-		desc: "The rainbow, sea of fire and swamp the holder sets, with the combined Pledge moves, Rainbow Mist, Sea of Fire or Swampify, last 8 turns instead of 4. Custom Disguises only.",
+		desc: "The rainbow, sea of fire and swamp the holder sets, with the combined Pledge moves, Rainbow Mist, Sea of Fire or Swampify, last 8 turns instead of 4. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 	},
 
 };

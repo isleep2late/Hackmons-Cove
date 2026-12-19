@@ -698,19 +698,29 @@ export class DexSearch {
 	}
 }
 
-const CUSTOM_DISGUISES_ONLY = [
+const STANDARD_AND_UP = [
 	'pesticize', 'umbranize', 'carbonize', 'specterize', 'fertilize', 'terranate', 'aggregate',
-	'ferronize', 'hydrate', 'pulverize', 'contaminate', 'prophetize', 'vantanate', 'anomalize', 'thunderstorm',
-	'infinityextender', 'questionmemory', 'shadowmemory', 'silvallyquestion', 'silvallyshadow', 'marowaklavender', 'marowaklavenderrevealed',
-	'fog', 'fogmachine', 'rainbowmist', 'seaoffire', 'swampify', 'messup',
-	'petrichor', 'hellraiser', 'slog', 'wondrous', 'tricky', 'magical', 'pureintellect',
-	'hazyrock', 'floortile', 'pledgetotem',
+	'ferronize', 'hydrate', 'pulverize', 'contaminate', 'prophetize', 'pureintellect', 'petrichor',
+	'wondrous', 'tricky', 'magical', 'thunderstorm', 'rainbowmist', 'seaoffire', 'swampify',
+	'floortile', 'pledgetotem', 'marowaklavender', 'marowaklavenderrevealed',
 ];
+const EXTENDED_AND_UP = [
+	'vantanate', 'anomalize', 'fogmachine', 'hellraiser', 'slog', 'fog', 'messup',
+	'questionmemory', 'shadowmemory', 'hazyrock', 'silvallyquestion', 'silvallyshadow',
+];
+const CUSTOM_DISGUISES_ONLY = ['infinityextender'];
 const NEEDS_WEATHER = ['thunderstorm', 'fog', 'fogmachine', 'hazyrock'];
 function isCustomDisguisesExclusiveBlocked(format: string, id: string, gen: number) {
 	const isZStatus = id.startsWith('z') && !!(window as any).BattleMovedex?.[id]?.name?.startsWith('Z-');
-	if (CUSTOM_DISGUISES_ONLY.includes(id) || isZStatus) {
-		return !format.includes('customdisguises') || (NEEDS_WEATHER.includes(id) && gen < 2);
+	const isCD = format.includes('customdisguises');
+	const isExtended = format.includes('nonerfsextended');
+	const isStandard = format.includes('nonerfsstandard');
+	if (CUSTOM_DISGUISES_ONLY.includes(id) || isZStatus) return !isCD;
+	if (EXTENDED_AND_UP.includes(id)) {
+		return !(isCD || isExtended) || (isCD && NEEDS_WEATHER.includes(id) && gen < 2);
+	}
+	if (STANDARD_AND_UP.includes(id)) {
+		return !(isCD || isExtended || isStandard) || (isCD && NEEDS_WEATHER.includes(id) && gen < 2);
 	}
 	return false;
 }

@@ -26,7 +26,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	aggregate: {
 		name: "Aggregate",
-		desc: "This Pokemon's Normal-type moves become Rock-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Rock-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Rock type and have 1.3x power.",
 	},
 	airlock: {
@@ -58,7 +58,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	anomalize: {
 		name: "Anomalize",
-		desc: "This Pokemon's Normal-type moves become ???-type moves and have their power multiplied by 1.3. In Generation 3 the move becomes physical. While the user is Dynamaxed its moves stay Normal and become Max Strike. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become ???-type moves and have their power multiplied by 1.3. In Generation 3 the move becomes physical. While the user is Dynamaxed its moves stay Normal and become Max Strike. Legal in No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become ??? type and have 1.3x power.",
 	},
 	anticipation: {
@@ -203,7 +203,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	carbonize: {
 		name: "Carbonize",
-		desc: "This Pokemon's Normal-type moves become Fire-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Fire-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Fire type and have 1.3x power.",
 	},
 	cheekpouch: {
@@ -273,7 +273,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	contaminate: {
 		name: "Contaminate",
-		desc: "This Pokemon's Normal-type moves become Poison-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Poison-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Poison type and have 1.3x power.",
 	},
 	contrary: {
@@ -507,12 +507,12 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	ferronize: {
 		name: "Ferronize",
-		desc: "This Pokemon's Normal-type moves become Steel-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Steel-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Steel type and have 1.3x power.",
 	},
 	fertilize: {
 		name: "Fertilize",
-		desc: "This Pokemon's Normal-type moves become Grass-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Grass-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Grass type and have 1.3x power.",
 	},
 	filter: {
@@ -742,7 +742,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	hydrate: {
 		name: "Hydrate",
-		desc: "This Pokemon's Normal-type moves become Water-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Water-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Water type and have 1.3x power.",
 	},
 	hydration: {
@@ -1286,7 +1286,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	pesticize: {
 		name: "Pesticize",
-		desc: "This Pokemon's Normal-type moves become Bug-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Bug-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Bug type and have 1.3x power.",
 	},
 	pickpocket: {
@@ -1427,7 +1427,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	prophetize: {
 		name: "Prophetize",
-		desc: "This Pokemon's Normal-type moves become Psychic-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Psychic-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Psychic type and have 1.3x power.",
 	},
 	protean: {
@@ -1455,7 +1455,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	pulverize: {
 		name: "Pulverize",
-		desc: "This Pokemon's Normal-type moves become Fighting-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Fighting-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Fighting type and have 1.3x power.",
 	},
 	punkrock: {
@@ -1835,7 +1835,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	specterize: {
 		name: "Specterize",
-		desc: "This Pokemon's Normal-type moves become Ghost-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Ghost-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Ghost type and have 1.3x power.",
 	},
 	speedboost: {
@@ -2105,7 +2105,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	terranate: {
 		name: "Terranate",
-		desc: "This Pokemon's Normal-type moves become Ground-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Ground-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Ground type and have 1.3x power.",
 	},
 	thermalexchange: {
@@ -2230,7 +2230,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	umbranize: {
 		name: "Umbranize",
-		desc: "This Pokemon's Normal-type moves become Dark-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Dark-type moves and have their power multiplied by 1.3. In Generation 3 the move's category follows its new type. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Dark type and have 1.3x power.",
 	},
 	unaware: {
@@ -2259,7 +2259,7 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	vantanate: {
 		name: "Vantanate",
-		desc: "This Pokemon's Normal-type moves become Shadow-type moves and have their power multiplied by 1.3. In Generation 3 the move becomes physical. While the user is Dynamaxed its moves stay Normal and become Max Strike. Custom Disguises only.",
+		desc: "This Pokemon's Normal-type moves become Shadow-type moves and have their power multiplied by 1.3. In Generation 3 the move becomes physical. While the user is Dynamaxed its moves stay Normal and become Max Strike. Legal in No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Normal-type moves become Shadow type and have 1.3x power.",
 	},
 	vesselofruin: {
@@ -2405,42 +2405,42 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	fogmachine: {
 		name: "Fog Machine",
-		desc: "On switch-in, this Pokemon summons Fog, which multiplies the accuracy of every move that can miss, except OHKO moves, by 3/5. The fog does not end on its own, like the other weather abilities in No Nerfs. Custom Disguises only.",
+		desc: "On switch-in, this Pokemon summons Fog, which multiplies the accuracy of every move that can miss, except OHKO moves, by 3/5. The fog does not end on its own, like the other weather abilities in No Nerfs. Legal in No Nerfs Extended and Custom Disguises.",
 		shortDesc: "On switch-in, this Pokemon summons permanent Fog.",
 	},
 	petrichor: {
 		name: "Petrichor",
-		desc: "On switch-in, a rainbow appears on this Pokemon's side, as when Fire Pledge and Water Pledge are combined: the chance of each secondary effect of its side's moves is doubled, stacking with Serene Grace. The rainbow does not end on its own, like the weather abilities in No Nerfs. Custom Disguises only.",
+		desc: "On switch-in, a rainbow appears on this Pokemon's side, as when Fire Pledge and Water Pledge are combined: the chance of each secondary effect of its side's moves is doubled, stacking with Serene Grace. The rainbow does not end on its own, like the weather abilities in No Nerfs. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "On switch-in, sets a permanent rainbow on this Pokemon's side.",
 	},
 	hellraiser: {
 		name: "Hell Raiser",
-		desc: "On switch-in, a sea of fire surrounds the opposing side, as when Fire Pledge and Grass Pledge are combined: each opposing Pokemon that is not Fire type loses 1/8 of its maximum HP at the end of each turn. The sea of fire does not end on its own, like the weather abilities in No Nerfs. Custom Disguises only.",
+		desc: "On switch-in, a sea of fire surrounds the opposing side, as when Fire Pledge and Grass Pledge are combined: each opposing Pokemon that is not Fire type loses 1/8 of its maximum HP at the end of each turn. The sea of fire does not end on its own, like the weather abilities in No Nerfs. Legal in No Nerfs Extended and Custom Disguises.",
 		shortDesc: "On switch-in, sets a permanent sea of fire on the foe's side.",
 	},
 	slog: {
 		name: "Slog",
-		desc: "On switch-in, a swamp surrounds the opposing side, as when Grass Pledge and Water Pledge are combined: the Speed of each opposing Pokemon is multiplied by 0.25. The swamp does not end on its own, like the weather abilities in No Nerfs. Custom Disguises only.",
+		desc: "On switch-in, a swamp surrounds the opposing side, as when Grass Pledge and Water Pledge are combined: the Speed of each opposing Pokemon is multiplied by 0.25. The swamp does not end on its own, like the weather abilities in No Nerfs. Legal in No Nerfs Extended and Custom Disguises.",
 		shortDesc: "On switch-in, sets a permanent swamp on the foe's side.",
 	},
 	wondrous: {
 		name: "Wondrous",
-		desc: "On switch-in, this Pokemon sets Wonder Room for 5 turns, as if it had used the move. If Wonder Room is already in effect, nothing happens, so the ability never ends it. Floor Tile makes it last 8 turns and Infinity Extender makes it permanent. Custom Disguises only.",
+		desc: "On switch-in, this Pokemon sets Wonder Room for 5 turns, as if it had used the move. If Wonder Room is already in effect, nothing happens, so the ability never ends it. Floor Tile makes it last 8 turns and Infinity Extender makes it permanent. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "On switch-in, sets Wonder Room for 5 turns unless it is already up.",
 	},
 	tricky: {
 		name: "Tricky",
-		desc: "On switch-in, this Pokemon sets Trick Room for 5 turns, as if it had used the move. If Trick Room is already in effect, nothing happens, so the ability never reverses it. Floor Tile makes it last 8 turns and Infinity Extender makes it permanent. Custom Disguises only.",
+		desc: "On switch-in, this Pokemon sets Trick Room for 5 turns, as if it had used the move. If Trick Room is already in effect, nothing happens, so the ability never reverses it. Floor Tile makes it last 8 turns and Infinity Extender makes it permanent. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "On switch-in, sets Trick Room for 5 turns unless it is already up.",
 	},
 	magical: {
 		name: "Magical",
-		desc: "On switch-in, this Pokemon sets Magic Room for 5 turns, as if it had used the move. If Magic Room is already in effect, nothing happens, so the ability never ends it. Floor Tile makes it last 8 turns and Infinity Extender makes it permanent, although Magic Room suppresses the holder's own item once it is up. Custom Disguises only.",
+		desc: "On switch-in, this Pokemon sets Magic Room for 5 turns, as if it had used the move. If Magic Room is already in effect, nothing happens, so the ability never ends it. Floor Tile makes it last 8 turns and Infinity Extender makes it permanent, although Magic Room suppresses the holder's own item once it is up. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "On switch-in, sets Magic Room for 5 turns unless it is already up.",
 	},
 	pureintellect: {
 		name: "Pure Intellect",
-		desc: "This Pokemon's Special Attack is doubled. The special counterpart of Huge Power and Pure Power. Custom Disguises only.",
+		desc: "This Pokemon's Special Attack is doubled. The special counterpart of Huge Power and Pure Power. Legal in No Nerfs Standard, No Nerfs Extended and Custom Disguises.",
 		shortDesc: "This Pokemon's Special Attack is doubled.",
 	},
 };

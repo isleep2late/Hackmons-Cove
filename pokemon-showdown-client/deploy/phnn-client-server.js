@@ -245,8 +245,15 @@ function proxyGame(req, res, reqUrl) {
 		up.pipe(res);
 	});
 	upstream.on('error', err => {
+		if (res.headersSent || res.destroyed) { res.destroy(); return; }
 		res.writeHead(502, { 'content-type': 'text/plain' });
 		res.end('game proxy error: ' + err.message);
+	});
+	req.on('close', () => {
+		if (!req.complete) upstream.destroy();
+	});
+	res.on('close', () => {
+		if (!res.writableFinished) upstream.destroy();
 	});
 	req.pipe(upstream);
 }
@@ -1310,7 +1317,7 @@ function handleRequest(req, res) {
 		cleanCookies(req, res);
 	} else if (isLoginPath(reqUrl.pathname)) {
 		proxyLogin(req, res, reqUrl);
-	} else if (reqUrl.pathname.startsWith('/showdown') || reqUrl.pathname.startsWith('/romhacks/')) {
+	} else if (reqUrl.pathname.startsWith('/showdown') || reqUrl.pathname.startsWith('/romhacks/') || reqUrl.pathname.startsWith('/saves/')) {
 		proxyGame(req, res, reqUrl);
 	} else if (reqUrl.pathname.startsWith('/avatars/')) {
 		serveAvatar(req, res, reqUrl.pathname);
