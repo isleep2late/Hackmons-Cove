@@ -9,7 +9,7 @@ export PATH="$DOTNET_ROOT:$PATH" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 [ -f "$core/PKHeX.Core.csproj" ] || { echo "PKHeX.Core sources not found at $core" >&2; exit 1; }
 rm -rf "$work/src"
 mkdir -p "$work/src" "$out"
-cp -r "$here/SaveTool.csproj" "$here/Program.cs" "$here/core" "$work/src/"
+cp -r "$here/SaveTool.csproj" "$here/Program.cs" "$here/SpaceWorld.cs" "$here/UnNerf.cs" "$here/core" "$work/src/"
 dotnet publish "$work/src/SaveTool.csproj" -c Release -r linux-x64 --self-contained true \
 	-p:PKHeXCoreSourceDir="$core/" -p:DebugType=none -o "$work/publish"
 rm -rf "$out.new"
