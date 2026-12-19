@@ -357,11 +357,31 @@ public static class Reader
 				continue;
 			if (count != 0)
 				text.Append("\n\n");
-			text.Append(Clean(set, pk.Format));
+			text.Append(Effort(Clean(set, pk.Format), pk));
 			count++;
 		}
 		return new JsonObject { ["text"] = text.ToString(), ["count"] = count };
 	}
+
+	private static string Effort(string set, PKM pk)
+	{
+		if (pk is not GBPKM gb)
+			return set;
+		var lines = set.Split('\n').Where(z => !z.StartsWith("EVs:", StringComparison.Ordinal)).ToList();
+		(string Name, int Value)[] stats =
+		[
+			("HP", Root(gb.EV_HP)), ("Atk", Root(gb.EV_ATK)), ("Def", Root(gb.EV_DEF)),
+			("SpA", Root(gb.EV_SPC)), ("SpD", Root(gb.EV_SPC)), ("Spe", Root(gb.EV_SPE)),
+		];
+		var parts = stats.Where(z => z.Value > 0).Select(z => $"{z.Value} {z.Name}").ToList();
+		if (parts.Count == 0)
+			return string.Join('\n', lines);
+		var at = lines.FindIndex(z => z.StartsWith("- ", StringComparison.Ordinal));
+		lines.Insert(at < 0 ? lines.Count : at, "EVs: " + string.Join(" / ", parts));
+		return string.Join('\n', lines);
+	}
+
+	private static int Root(int statExp) => Math.Min(252, (int)Math.Ceiling(Math.Sqrt(Math.Max(0, statExp))));
 }
 
 public static class Inspector
