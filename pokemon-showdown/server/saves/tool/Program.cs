@@ -244,10 +244,15 @@ public static class Reader
 	{
 		var sav = Saves.Load(path, name, out var refusal);
 		if (sav is null)
-			return Program.Fail("UNSUPPORTED", refusal!);
+			return SpaceWorld.Load(path, name) is { } demo ? SpaceWorld.Read(demo) : Program.Fail("UNSUPPORTED", refusal!);
 
 		var skipped = 0;
+		var why = UnNerf.Evidence(sav);
+		UnNerf.Use(sav, why is not null);
 		var result = Describe(sav);
+		result["unnerf"] = why is not null;
+		result["unnerfWhy"] = why ?? "";
+		result["unnerfApplies"] = UnNerf.Applies(sav);
 
 		var party = new List<PKM>();
 		if (sav.HasParty)
@@ -464,7 +469,7 @@ public static class Writer
 	{
 		var sav = Saves.Load(path, name, out var refusal);
 		if (sav is null)
-			return Program.Fail("UNSUPPORTED", refusal!);
+			return SpaceWorld.Load(path, name) is { } demo ? SpaceWorld.Write(demo, planPath, outPath) : Program.Fail("UNSUPPORTED", refusal!);
 		if (!sav.State.Exportable)
 			return Program.Fail("UNSUPPORTED", "That save cannot be written back.");
 
@@ -475,6 +480,9 @@ public static class Writer
 			"ribbons" => Mode.Ribbons,
 			_ => Mode.Legal,
 		};
+
+		var unnerf = plan["unnerf"] is JsonValue asked && asked.TryGetValue<bool>(out var wanted) ? wanted : UnNerf.Evidence(sav) is not null;
+		UnNerf.Use(sav, unnerf);
 
 		var tally = new Tally();
 		var builder = new Builder(sav, mode, tally);
@@ -525,6 +533,7 @@ public static class Writer
 
 		var result = Reader.Describe(sav);
 		result["mode"] = mode.ToString().ToLowerInvariant();
+		result["unnerf"] = unnerf && UnNerf.Applies(sav);
 		result["written"] = tally.Written;
 		result["legal"] = tally.Legal;
 		result["notLegal"] = tally.NotLegal;
@@ -715,6 +724,7 @@ public sealed class Builder(SaveFile sav, Mode mode, Tally tally)
 	private const int MaxMillis = 1500;
 	private readonly Stopwatch total = Stopwatch.StartNew();
 	private const int TotalMillis = 75_000;
+	private bool lowered;
 
 	public PKM? Build(ShowdownSet set)
 	{
@@ -723,6 +733,11 @@ public sealed class Builder(SaveFile sav, Mode mode, Tally tally)
 			tally.Skipped++;
 			tally.Note($"{Name(set)} does not exist in {Saves.GameName(sav)} and was skipped.");
 			return null;
+		}
+		if (set.Level > Experience.MaxLevel && UnNerf.Applies(sav) && !UnNerfRules.Level255For(sav.Generation) && !lowered)
+		{
+			lowered = true;
+			tally.Note("Levels above 100 were written as 100, because the Un-Nerfed game option was off.");
 		}
 		PKM pk;
 		var legal = false;
@@ -768,6 +783,8 @@ public sealed class Builder(SaveFile sav, Mode mode, Tally tally)
 				tally.Note($"{Name(set)} has no fully legal form with that set; it was made as close as possible.");
 		}
 		pk.ResetPartyStats();
+		if (pk is GBPKM && set.PhStatusByte >= 0)
+			pk.Status_Condition = set.PhStatusByte;
 		pk.RefreshChecksum();
 		return pk;
 	}

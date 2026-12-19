@@ -15,6 +15,9 @@
 
 	<ItemGroup>
 		<Compile Include="*.cs" />
+		<Compile Include="$(PKHeXCoreSourceDir)..\PKHaX.Hacks\UnNerf\UnNerfSaveFlags.cs" Link="unnerf\UnNerfSaveFlags.cs" />
+		<Compile Include="$(PKHeXCoreSourceDir)..\PKHaX.Hacks\UnNerf\UnNerfFlagAccess.cs" Link="unnerf\UnNerfFlagAccess.cs" />
+		<EmbeddedResource Include="$(PKHeXCoreSourceDir)..\PKHaX.Hacks\UnNerf\save-flags.json" LogicalName="PKHaX.Hacks.UnNerf.save-flags.json" />
 		<ProjectReference Include="core\PKHeX.Core.csproj" />
 	</ItemGroup>
 

@@ -3,6 +3,7 @@ interface SaveFileInfo {
 	game: string; kind: string; generation: number; trainer: string; hasParty: boolean;
 	boxCount: number; boxSlotCount: number; teamKind: string; teamCount: number;
 	party: SaveFileSets; battleTeams: SaveFileSets[]; boxes: SaveFileSets[]; eggsSkipped: number;
+	unnerf: boolean; unnerfApplies: boolean; unnerfWhy: string;
 }
 interface SaveFileTeam { name: string; format: string; packed: string; isBox: boolean; folder: string }
 
@@ -23,6 +24,7 @@ const SaveFiles = new class {
 	kept: { [name: string]: string } = {};
 	keptMode = 'legal';
 	understood = false;
+	unnerf = false;
 
 	looksLikeSave(file: File | null | undefined): boolean {
 		if (!file || file.size < 0x2000 || file.size > this.maxSize) return false;
@@ -63,7 +65,7 @@ const SaveFiles = new class {
 		});
 		const list = (entries: any): SaveFileSets[] => (Array.isArray(entries) ? entries.slice(0, 200).map(sets) : []);
 		const gens: { [kind: string]: number } = {
-			stadium1: 1, stadium2: 2, colosseum: 3, xd: 3, rsbox: 3, pbr: 4, lgpe: 7, swsh: 8, bdsp: 8, la: 8, sv: 9, za: 9,
+			stadium1: 1, stadium2: 2, spaceworld: 2, colosseum: 3, xd: 3, rsbox: 3, pbr: 4, lgpe: 7, swsh: 8, bdsp: 8, la: 8, sv: 9, za: 9,
 		};
 		const kind = `${result?.kind ?? ''}`.replace(/[^a-z0-9]/g, '');
 		const generation = this.count(result?.generation);
@@ -75,10 +77,17 @@ const SaveFiles = new class {
 			teamKind: `${result?.teamKind ?? ''}`.replace(/[^a-z]/g, ''), teamCount: Math.min(this.count(result?.teamCount), 12),
 			party: sets(result?.party), battleTeams: list(result?.battleTeams), boxes: list(result?.boxes),
 			eggsSkipped: this.count(result?.eggsSkipped),
+			unnerf: result?.unnerf === true, unnerfApplies: result?.unnerfApplies === true,
+			unnerfWhy: `${result?.unnerfWhy ?? ''}`.replace(/[^\P{C}]/gu, ' ').slice(0, 120),
 		};
 	}
 
 	formatFor(info: SaveFileInfo): string {
+		if (info.kind === 'spaceworld') return 'gen2spaceworlddisguises';
+		if (info.generation === 1) {
+			const all = [info.party, ...info.battleTeams, ...info.boxes];
+			if (all.some(entry => /^(Sprite|Types|Status): /m.test(entry.text))) return 'gen1disguises';
+		}
 		return `gen${info.generation}purehackmons`;
 	}
 
@@ -123,15 +132,56 @@ const SaveFiles = new class {
 		}
 	}
 
+	statusCode(word: string): string {
+		const codes: { [word: string]: string } = {
+			burn: 'brn', paralysis: 'par', sleep: 'slp', poison: 'psn', toxic: 'tox', freeze: 'frz',
+			brn: 'brn', par: 'par', slp: 'slp', psn: 'psn', tox: 'tox', frz: 'frz',
+		};
+		return codes[word.toLowerCase().replace(/[^a-z]/g, '')] || '';
+	}
+
+	statusWord(code: string): string {
+		const words: { [code: string]: string } = {
+			brn: 'Burn', par: 'Paralysis', slp: 'Sleep', psn: 'Poison', tox: 'Poison', frz: 'Freeze',
+		};
+		return words[code] || '';
+	}
+
 	pack(text: string): string {
 		const teams = (window as any).Teams;
-		return teams.pack(teams.import(text));
+		const sets: any[] = teams.import(text);
+		const blocks = text.split(/\n[ \t]*\n/).filter(block => block.trim());
+		if (blocks.length === sets.length) {
+			blocks.forEach((block, i) => {
+				for (const line of block.split('\n')) {
+					if (line.startsWith('Sprite: ')) {
+						const disguise = line.slice(8).replace(/[^\p{L}\p{N} .'’:%-]/gu, '').trim().slice(0, 30);
+						if (disguise) sets[i].disguise = disguise;
+					} else if (line.startsWith('Types: ')) {
+						const types = line.slice(7).split('/').map(type => type.replace(/[^A-Za-z?]/g, '')).filter(Boolean).slice(0, 2);
+						if (types.length) sets[i].phType = types.join('/');
+					} else if (line.startsWith('Status: ')) {
+						const status = this.statusCode(line.slice(8).split('/')[0]);
+						if (status) sets[i].startStatus = status;
+					}
+				}
+			});
+		}
+		return teams.pack(sets);
 	}
 
 	exportText(packed: string): string {
 		const teams = (window as any).Teams;
 		if (!packed) return '';
-		return teams.export(teams.unpack(packed));
+		const sets: any[] = teams.unpack(packed) || [];
+		return sets.map(set => {
+			let text: string = teams.export([set]).trim();
+			if (set.disguise) text += `\nSprite: ${set.disguise}`;
+			if (set.phType) text += `\nTypes: ${`${set.phType}`.split('/').join(' / ')}`;
+			const status = this.statusWord(`${set.startStatus || ''}`.split('/')[0]);
+			if (status) text += `\nStatus: ${status}`;
+			return text;
+		}).join('\n\n');
 	}
 
 	open(file?: File | null) {
@@ -146,6 +196,7 @@ const SaveFiles = new class {
 		this.kept = {};
 		this.keptMode = 'legal';
 		this.understood = false;
+		this.unnerf = false;
 		const root = document.createElement('div');
 		root.className = 'ps-overlay phnn-savefiles';
 		root.style.position = 'fixed';
@@ -191,6 +242,7 @@ const SaveFiles = new class {
 			const result = await response.json();
 			if (!response.ok || result.error) throw new Error(result.error || 'That save file could not be read.');
 			this.info = this.tidy(result);
+			this.unnerf = this.info.unnerf;
 		} catch (err: any) {
 			this.error = err?.message || 'That save file could not be read.';
 			this.file = null;
@@ -257,6 +309,7 @@ const SaveFiles = new class {
 		};
 		const mode = root.querySelector<HTMLInputElement>('input[name=mode]:checked')?.value || 'legal';
 		const plan: any = { mode, party: textOf('party-team') || null, battleTeams: [], boxes: [] };
+		if (info.unnerfApplies) plan.unnerf = !!root.querySelector<HTMLInputElement>('input[name=unnerf]')?.checked;
 		const losses: string[] = [];
 		if (plan.party) losses.push('- Your whole party is replaced.');
 		for (let i = 0; i < info.teamCount; i++) {
@@ -349,6 +402,8 @@ const SaveFiles = new class {
 		if (mode === 'legal' || mode === 'ribbons' || mode === 'maxhax') this.keptMode = mode;
 		const understood = root.querySelector<HTMLInputElement>('input[name=understood]');
 		if (understood) this.understood = understood.checked;
+		const unnerf = root.querySelector<HTMLInputElement>('input[name=unnerf]');
+		if (unnerf) this.unnerf = unnerf.checked;
 	}
 
 	render() {
@@ -377,7 +432,8 @@ const SaveFiles = new class {
 			buf += '<p>Drop a save file here, or pick one. The game is worked out from the file.</p>';
 			buf += '<p><input type="file" name="savefile" /></p>';
 			buf += '<p><small>Main series games from Generation 1 to 9, Let\'s Go, Brilliant Diamond and Shining Pearl, ' +
-				'the Legends games, Stadium, Colosseum, XD and Battle Revolution. ROM hack saves are not supported. ' +
+				'the Legends games, Stadium, Colosseum, XD, Battle Revolution and the SpaceWorld \'97 demo. ' +
+				'ROM hack saves are not supported. ' +
 				'The file is read by this server and is not kept.</small></p></div>';
 			root.innerHTML = buf;
 			this.bind();
@@ -447,6 +503,13 @@ const SaveFiles = new class {
 			'legal.</label></p>';
 		buf += '<p><label><input type="radio" name="mode" value="maxhax" /> <strong>MAX HAX.</strong> Everything shiny, ' +
 			'Pokérus, top stats and EVs, and every ribbon and mark there is, legal or not.</label></p>';
+		if (info.unnerfApplies) {
+			buf += '<p><label><input type="checkbox" name="unnerf" /> <strong>This save is from an Un-Nerfed (UNC) game.</strong> ' +
+				'Keeps levels above 100, up to 255, and lets EVs go past 510 in total. Leave it off for an unpatched game, where ' +
+				'levels above 100 are written as 100.' +
+				(info.unnerf ? ` <em>Ticked for you: ${esc(info.unnerfWhy || 'this save looks Un-Nerfed.')}</em>` : '') +
+				'</label></p>';
+		}
 		buf += '<p><button class="button big" name="export"><strong>Write and download the save</strong></button></p>';
 		buf += '</div>';
 
@@ -459,6 +522,8 @@ const SaveFiles = new class {
 		if (radio) radio.checked = true;
 		const understood = root.querySelector<HTMLInputElement>('input[name=understood]');
 		if (understood) understood.checked = this.understood;
+		const unnerf = root.querySelector<HTMLInputElement>('input[name=unnerf]');
+		if (unnerf) unnerf.checked = this.unnerf;
 		this.bind();
 	}
 
