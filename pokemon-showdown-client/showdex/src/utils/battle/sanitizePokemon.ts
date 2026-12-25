@@ -121,19 +121,19 @@ export const sanitizePokemon = <
         && getPhnnBaseItem(dex, dex.items.get(
           (pokemon as Partial<Showdown.Pokemon>).item
             .replace('(exists)', ''),
-        )?.name as ItemName)
+        )?.name as ItemName, format)
     ) || null,
 
     enigmaItem: (
       gen > 1
         && !!(pokemon as Partial<Showdown.Pokemon>)?.item
-        && getPhnnEnigmaItem(dex, (pokemon as Partial<Showdown.Pokemon>).item)?.enigmaItem
+        && getPhnnEnigmaItem(dex, (pokemon as Partial<Showdown.Pokemon>).item, format)?.enigmaItem
     ) || (pokemon as CalcdexPokemon)?.enigmaItem || null,
 
     dirtyItem: (pokemon as CalcdexPokemon)?.dirtyItem || null,
     altItems: (gen > 1 && (pokemon as CalcdexPokemon)?.altItems) || [],
     itemEffect: (pokemon as Partial<Showdown.Pokemon>)?.itemEffect || null,
-    prevItem: getPhnnBaseItem(dex, (pokemon as Partial<Showdown.Pokemon>)?.prevItem as ItemName) || null,
+    prevItem: getPhnnBaseItem(dex, (pokemon as Partial<Showdown.Pokemon>)?.prevItem as ItemName, format) || null,
     prevItemEffect: (pokemon as Partial<Showdown.Pokemon>)?.prevItemEffect || null,
 
     nature: (!legacy && ((pokemon as CalcdexPokemon)?.nature || PokemonNatures.slice(-1)[0])) || null,

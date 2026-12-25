@@ -203,7 +203,7 @@ export class PSSearchResults extends preact.Component<{
 
 	renderItemRowHTML(index: number, id: ID, matchStart: number, matchEnd: number, errorMessage?: string) {
 		const search = this.props.search;
-		const item = search.dex.items.get(id);
+		const item = Dex.enigma.forFormat(search.dex.items.get(id), search.formatid);
 		if (!item) return `<li class="result" value="${index}">Unrecognized item</li>`;
 		const itemText = search.dex.text.get(item);
 		[matchStart, matchEnd] = getLocalizedMatch(itemText.name, item.name, matchStart, matchEnd);

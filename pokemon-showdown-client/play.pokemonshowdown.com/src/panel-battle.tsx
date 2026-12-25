@@ -37,22 +37,25 @@ export class BattlesRoom extends PSRoom {
 	format = '';
 	minElo = '';
 	usernamePrefix = '';
+	includeBots = true;
 	/** null means still loading */
 	battles: BattleDesc[] | null = null;
 	constructor(options: RoomOptions) {
 		super(options);
 		this.refresh();
 	}
-	setFilters(format: string, minElo: string, usernamePrefix: string) {
+	setFilters(format: string, minElo: string, usernamePrefix: string, includeBots: boolean) {
 		this.format = format;
 		this.minElo = minElo;
 		this.usernamePrefix = usernamePrefix;
+		this.includeBots = includeBots;
 		this.battles = null;
 		this.update(null);
 		this.refresh();
 	}
 	refresh() {
-		PS.send(`/cmd roomlist ${toID(this.format)},${this.minElo},${this.usernamePrefix}`);
+		const hideBots = this.includeBots ? '' : 'hidebots';
+		PS.send(`/cmd roomlist ${toID(this.format)},${this.minElo},${this.usernamePrefix},${hideBots}`);
 	}
 }
 
@@ -72,18 +75,19 @@ class BattlesPanel extends PSRoomPanel<BattlesRoom> {
 	changeFormat = (e: Event) => {
 		const room = this.props.room;
 		const value = (e.target as HTMLButtonElement).value;
-		room.setFilters(value, room.minElo, room.usernamePrefix);
+		room.setFilters(value, room.minElo, room.usernamePrefix, room.includeBots);
 	};
 	applyFilters = (e: Event) => {
 		e.preventDefault();
 		const room = this.props.room;
 		const minElo = this.base!.querySelector<HTMLSelectElement>('select[name=elofilter]')!.value;
 		const prefix = this.base!.querySelector<HTMLInputElement>('input[name=prefixsearch]')!.value;
-		room.setFilters(room.format, minElo, toID(prefix));
+		const includeBots = this.base!.querySelector<HTMLInputElement>('input[name=includeBots]')!.checked;
+		room.setFilters(room.format, minElo, toID(prefix), includeBots);
 	};
 	clearFilters = () => {
 		this.base!.querySelector('form')!.reset();
-		this.props.room.setFilters('', '', '');
+		this.props.room.setFilters('', '', '', true);
 	};
 	renderBattleLink(battle: BattleDesc) {
 		const format = battle.id.split('-')[1];
@@ -129,9 +133,15 @@ class BattlesPanel extends PSRoomPanel<BattlesRoom> {
 						<button type="submit" class="button">{TL`[Search]`}</button>
 					</p>
 				</form>
+
+				<label class="checkbox">
+					<input
+						type="checkbox" name="includeBots" checked={room.includeBots} onChange={this.applyFilters}
+					/> {TL`Include bot battles`}
+				</label>
 				<div class="list">{!room.battles ? (
 					<p>{TL`Loading...`}</p>
-				) : !room.battles.length && (room.format || room.minElo || room.usernamePrefix) ? (
+				) : !room.battles.length && (room.format || room.minElo || room.usernamePrefix || !room.includeBots) ? (
 					<p>
 						{TL`No battles match your filters.`} {}
 						<button class="button" onClick={this.clearFilters}>{TL`[Clear filters]`}</button>
@@ -483,8 +493,8 @@ class TimerButton extends preact.Component<{ room: BattleRoom, top: number }> {
 	}
 };
 
-class BattlePanel extends PSRoomPanel<BattleRoom> {
-	static readonly id = 'battle';
+export class BattlePanel<T extends BattleRoom = BattleRoom> extends PSRoomPanel<T> {
+	static readonly id: string = 'battle';
 	static readonly routes = ['battle-*', 'game-*'];
 	static readonly Model = BattleRoom;
 	static getTitle(room: PSRoom) {
@@ -821,7 +831,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 		moveData: { pp?: number, maxpp?: number, disabled?: boolean },
 	} | null) {
 		if (!props) {
-			return <button class="movebutton" disabled>&nbsp;</button>;
+			return <button class="movebutton" disabled />;
 		}
 		const pp = props.moveData.maxpp ? `${props.moveData.pp!}/${props.moveData.maxpp}` : '\u2014';
 		return <button
@@ -831,7 +841,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 		>
 			{props.name}<br />
 			<small class="type">{props.type} <span class="effectiveness-icon">{props.tags}</span></small> {}
-			<small class="pp">{pp}</small>&nbsp;
+			<small class="pp">{pp}</small>
 		</button>;
 	}
 	renderPokemonButton(props: {
@@ -1794,6 +1804,12 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 		e.stopPropagation();
 	};
 
+	renderChatEntry(left: number, tinyLayout: boolean) {
+		return <ChatTextEntry
+			room={this.props.room} onMessage={this.send} onKey={this.onKey} left={left} tinyLayout={tinyLayout}
+		/>;
+	}
+
 	override render() {
 		this.updateLayout();
 		const room = this.props.room;
@@ -1814,7 +1830,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 				<ChatLog
 					class={`${logClass} battle-log-toolbar`} room={room} noSubscription hasPreempt bottom={0}
 				>
-					<ChatTextEntry room={room} onMessage={this.send} onKey={this.onKey} left={0} tinyLayout={room.width < 400} />
+					{this.renderChatEntry(0, room.width < 400)}
 					<div style={`height:${battleHeight}px;width:${battleWidth}px;margin: 0 auto;position:relative`}>
 						<BattleDiv room={room} />
 					</div>
@@ -1860,7 +1876,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 						{this.renderConnectError()}
 					</div>
 				</ChatLog>
-				<ChatTextEntry room={room} onMessage={this.send} onKey={this.onKey} left={0} tinyLayout={room.width < 400} />
+				{this.renderChatEntry(0, room.width < 400)}
 				<ChatUserList room={room} top={battleHeight} minimized />
 				{(room.battle && !room.battle.ended && room.request && room.battle.mySide.id === PS.user.userid) &&
 					<TimerButton room={room} top={battleHeight + 7} />}
@@ -1896,7 +1912,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 				</div>
 				<div style={!showingChat ? 'display:none;' : ''}>
 					<ChatLog class={logClass} room={room} noSubscription hasPreempt />
-					<ChatTextEntry room={room} onMessage={this.send} onKey={this.onKey} tinyLayout />
+					{this.renderChatEntry(0, true)}
 					<ChatUserList room={room} minimized />
 				</div>
 				{showingChat ? (
@@ -1940,9 +1956,7 @@ class BattlePanel extends PSRoomPanel<BattleRoom> {
 			>
 				{}
 			</ChatLog>
-			<ChatTextEntry
-				room={room} onMessage={this.send} onKey={this.onKey} left={battleWidth} tinyLayout={room.width < battleWidth + 340}
-			/>
+			{this.renderChatEntry(battleWidth, room.width < battleWidth + 340)}
 			<ChatUserList room={room} left={battleWidth} minimized />
 		</PSPanelWrapper>;
 	}

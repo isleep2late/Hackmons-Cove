@@ -508,6 +508,7 @@ type TextFile<T> = T & {
 	gen8?: T,
 	gen8bdsp?: T,
 	champions?: T,
+	championsregmb?: T,
 };
 
 type AbilityText = TextFile<ConditionTextData & {

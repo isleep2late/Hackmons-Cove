@@ -730,6 +730,10 @@ const CHAMPIONS = [
   'Victreebelite',
 ].sort();
 
+const MAIN_EREADER_BERRIES = [
+  'Pumkin Berry', 'Drash Berry', 'Eggant Berry', 'Ginema Berry', 'Yago Berry', 'Touga Berry',
+];
+
 const BERRIES: {[berry: string]: {t: I.TypeName; p: number}} = {
   'Aguav Berry': {t: 'Dragon', p: 80},
   'Apicot Berry': {t: 'Ground', p: 100},
@@ -824,7 +828,8 @@ const SW = SW_ITEMS;
 const DEX_ITEMS = [CHAMPIONS, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV, NN, SW];
 
 export const ITEMS = DEX_ITEMS.map((list, num) => (
-  num === 3 || num === 10 ? list.concat(EREADER_BERRIES).sort() : list
+  num === 3 || num === 10 ? list.concat(EREADER_BERRIES).sort() :
+  num > 3 && num < 10 ? list.concat(MAIN_EREADER_BERRIES).sort() : list
 ));
 
 export class Items implements I.Items {
@@ -861,7 +866,10 @@ class Item implements I.Item {
     this.name = name as I.ItemName;
     this.megaStone = MEGA_STONES[name] as Readonly<{[megaEvolves: I.SpeciesName]: I.SpeciesName}>;
     const berry = BERRIES[name];
-    if (berry) {
+    if (MAIN_EREADER_BERRIES.includes(name)) {
+      this.isBerry = true;
+      this.naturalGift = {basePower: 100, type: 'Bug'};
+    } else if (berry) {
       this.isBerry = true;
       this.naturalGift = {
         basePower: gen < 6 ? berry.p - 20 : berry.p,

@@ -42,6 +42,7 @@ export function parseEnigmaItem(gen: Generation, item: string | undefined) {
   if (Object.prototype.hasOwnProperty.call(ENIGMA_PRESETS, id)) {
     if (!ownItem(gen, id)) return undefined;
     const preset = ENIGMA_PRESETS[id];
+    if (preset.base && gen.num !== 3 && gen.num !== 10) return undefined;
     const presetBase = preset.base ? ownItem(gen, preset.base) : undefined;
     return {
       base: presetBase ? presetBase.name : preset.name as ItemName,

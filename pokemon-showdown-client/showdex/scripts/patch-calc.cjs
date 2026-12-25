@@ -164,6 +164,11 @@ const PATCHES = [
 	},
 	{
 		file: '../items.js',
+		find: "function getNaturalGift(gen, item) {\n    var _a;",
+		replace: "function getNaturalGift(gen, item) {\n    if (/^(Drash|Eggant|Ginema|Pumkin|Touga|Yago) Berry$/.test(item)) {\n        return { t: 'Bug', p: 100 };\n    }\n    var _a;",
+	},
+	{
+		file: '../items.js',
 		find: "function getMultiAttack(item) {\n    if (item.includes('Memory')) {",
 		replace: "function getMultiAttack(item) {\n    if (item === 'Question Memory') {\n        return '???';\n    }\n    if (item.includes('Memory')) {",
 	},

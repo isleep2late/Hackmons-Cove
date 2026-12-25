@@ -289,7 +289,7 @@ export const syncPokemon = (
         value = dex?.items.get(value as string)?.name || value;
 
         if (value) {
-          const enigma = getPhnnEnigmaItem(dex, value as string);
+          const enigma = getPhnnEnigmaItem(dex, value as string, format);
 
           syncedPokemon.enigmaItem = enigma?.enigmaItem || null;
           value = enigma?.item || value;
@@ -302,7 +302,7 @@ export const syncPokemon = (
         // check if the item was knocked-off and is the same as dirtyItem
         // if so, clear the dirtyItem
         // (note that `value` here is prevItem, NOT item!)
-        value = getPhnnBaseItem(dex, value as string);
+        value = getPhnnBaseItem(dex, value as string, format);
 
         if (clientPokemon?.prevItemEffect && value === syncedPokemon.dirtyItem) {
           syncedPokemon.dirtyItem = null;
@@ -576,7 +576,7 @@ export const syncPokemon = (
       const dexItem = dex.items.get(serverPokemon.item);
 
       if (dexItem?.exists && dexItem.name) {
-        const enigma = getPhnnEnigmaItem(dex, dexItem.name);
+        const enigma = getPhnnEnigmaItem(dex, dexItem.name, format);
 
         syncedPokemon.item = enigma?.item || dexItem.name as ItemName;
         syncedPokemon.enigmaItem = enigma?.enigmaItem || null;

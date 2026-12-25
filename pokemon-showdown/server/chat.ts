@@ -2135,7 +2135,7 @@ export const Chat = new class {
 		let prevCmdName = '';
 
 		do {
-			if (cmd in curCommands) {
+			if (Object.hasOwn(curCommands, cmd)) {
 				commandHandler = curCommands[cmd];
 			} else {
 				commandHandler = undefined;

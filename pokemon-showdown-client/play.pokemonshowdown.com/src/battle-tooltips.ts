@@ -34,7 +34,7 @@ export class ModifiableValue {
 		this.pokemon = pokemon;
 		this.serverPokemon = serverPokemon;
 
-		const heldItem = this.battle.dex.items.get(serverPokemon.item);
+		const heldItem = Dex.enigma.forFormat(this.battle.dex.items.get(serverPokemon.item), toID(this.battle.tier));
 		this.itemName = heldItem.enigmaBase ? this.battle.dex.items.get(heldItem.enigmaBase).name : heldItem.name;
 		this.enigmaName = heldItem.enigmaBase ? heldItem.name : '';
 		this.enigmaParam = heldItem.enigmaParam;
@@ -1802,7 +1802,7 @@ export class BattleTooltips {
 			}
 		}
 		// Moves that require an item to change their type.
-		let item = this.battle.dex.items.get(value.itemName);
+		let item = this.heldItem(value.itemName);
 		if (move.id === 'multiattack' && item.onMemory) {
 			if (value.itemModify(0)) moveType = item.onMemory;
 		}
@@ -2612,7 +2612,7 @@ export class BattleTooltips {
 			if (move.id === 'fling' && item.fling) {
 				value.itemModify(item.fling.basePower);
 			}
-			if (move.id === 'naturalgift') {
+			if (move.id === 'naturalgift' && item.naturalGift) {
 				value.itemModify(item.naturalGift.basePower);
 			}
 		}
@@ -2955,12 +2955,15 @@ export class BattleTooltips {
 		'Struggle',
 		'Water Pledge',
 	];
+	heldItem(name: string | null | undefined) {
+		return Dex.enigma.forFormat(this.battle.dex.items.get(name || ''), toID(this.battle.tier));
+	}
 	baseItem(name: string | null | undefined) {
-		const item = this.battle.dex.items.get(name || '');
+		const item = this.heldItem(name);
 		return item.enigmaBase ? this.battle.dex.items.get(item.enigmaBase) : item;
 	}
 	enigmaNote(name: string | null | undefined) {
-		const item = this.battle.dex.items.get(name || '');
+		const item = this.heldItem(name);
 		if (item.enigmaBase === undefined) return '';
 		return `<br /><small>${BattleLog.escapeHTML(this.battle.dex.text.get(item).shortDesc)}</small>`;
 	}

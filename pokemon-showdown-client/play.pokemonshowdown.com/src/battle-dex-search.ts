@@ -180,7 +180,10 @@ export class DexSearch {
 			if (presetRows.length) {
 				const first = this.results[0];
 				const nearOnly = first?.[0] === 'html' && first[1].startsWith('<em>No exact match');
-				this.results = nearOnly ? presetRows : this.results.concat(presetRows);
+				const presetIds = presetRows.map(row => row[1]);
+				this.results = nearOnly ? presetRows : this.results.filter(
+					row => row[0] !== 'item' || !presetIds.includes(row[1])
+				).concat(presetRows);
 			}
 		}
 		this.selection = this.getFirstResultIndex();
