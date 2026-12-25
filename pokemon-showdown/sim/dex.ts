@@ -127,6 +127,7 @@ export class ModdedDex {
 		learnsetStatus: 'read' | 'unreadable', learnsetNote: string, learnsets: RomHackLearnsetData | null,
 	} | null = null;
 	modsLoaded = false;
+	enigmaDex: ModdedDex | null = null;
 
 	dataCache: DexTableData | null;
 	textCache: { [lang: string]: TextTableData | null | undefined };
@@ -288,7 +289,15 @@ export class ModdedDex {
 		const romHack = this.romHackOf(resolved);
 		if (romHack) return this.mod(`romhack${romHack}`);
 		const mod = resolved.mod;
-		return dexes[mod || BASE_MOD].includeData();
+		const dex = dexes[mod || BASE_MOD].includeData();
+		return resolved.ruleset?.includes('Enigma Items Mod') ? dex.withEnigmaPresets() : dex;
+	}
+
+	withEnigmaPresets(): ModdedDex {
+		if (this.enigmaDex) return this.enigmaDex;
+		const dex: ModdedDex = Object.create(this);
+		Object.assign(dex, { items: new DexItems(dex, true), conditions: new DexConditions(dex), enigmaDex: dex });
+		return (this.enigmaDex = dex);
 	}
 
 	/**
@@ -676,10 +685,12 @@ export class ModdedDex {
 	private resolveTextField<T extends AbilityText | ItemText | MoveText>(
 		localizedEntry: T | undefined, englishEntry: T, field: 'desc' | 'shortDesc'
 	): string {
-		const englishMod = englishEntry[this.currentMod as 'gen1'];
-		if (englishMod?.[field]) {
-			const localizedMod = localizedEntry?.[this.currentMod as 'gen1'];
-			return localizedMod?.[field] || englishMod?.[field];
+		for (let mod = this.currentMod; !dexes[mod].isBase; mod = dexes[mod].parentMod) {
+			const englishMod = englishEntry[mod as 'gen1'];
+			if (englishMod?.[field]) {
+				const localizedMod = localizedEntry?.[mod as 'gen1'];
+				return localizedMod?.[field] || englishMod[field];
+			}
 		}
 		for (let gen = this.gen; gen < Dex.gen; gen++) {
 			const englishGen = englishEntry[`gen${gen}` as 'gen1'];

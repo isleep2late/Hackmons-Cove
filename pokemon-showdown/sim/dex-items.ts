@@ -1,7 +1,7 @@
 import type { PokemonEventMethods, ConditionData, ModdedConditionData } from './dex-conditions';
 import { assignMissingFields, BasicEffect, toID, type ModdedEffectText } from './dex-data';
 import { Utils } from '../lib/utils';
-import { buildEnigmaData, enigmaParamKind, parseEnigmaId } from './enigma';
+import { buildEnigmaData, enigmaParamKind, isEnigmaPresetId, parseEnigmaId } from './enigma';
 
 interface FlingData {
 	basePower: number;
@@ -24,7 +24,7 @@ export type ModdedItemData = (ItemData | Partial<Omit<ItemData, 'name'>> & {
 }) & ModdedEffectText;
 
 export interface ItemDataTable { [itemid: IDEntry]: ItemData }
-export interface ModdedItemDataTable { [itemid: IDEntry]: ModdedItemData }
+export interface ModdedItemDataTable { [itemid: IDEntry]: ModdedItemData | null }
 
 export class Item extends BasicEffect implements Readonly<BasicEffect> {
 	declare readonly effectType: 'Item';
@@ -163,11 +163,13 @@ const EMPTY_ITEM = Utils.deepFreeze(new Item({ name: '', exists: false }));
 
 export class DexItems {
 	readonly dex: ModdedDex;
+	readonly enigmaPresets: boolean;
 	readonly itemCache = new Map<ID, Item>();
 	allCache: readonly Item[] | null = null;
 
-	constructor(dex: ModdedDex) {
+	constructor(dex: ModdedDex, enigmaPresets = false) {
 		this.dex = dex;
+		this.enigmaPresets = enigmaPresets;
 	}
 
 	get(name?: string | Item): Item {
@@ -180,6 +182,10 @@ export class DexItems {
 		if (id === '' || id === 'constructor') return EMPTY_ITEM;
 		let item = this.itemCache.get(id);
 		if (item) return item;
+		if (this.enigmaPresets && isEnigmaPresetId(id)) {
+			const preset = this.getEnigmaItem(id);
+			if (preset) return preset;
+		}
 		if (this.dex.getAlias(id)) {
 			item = this.get(this.dex.getAlias(id));
 			if (item.exists) {
@@ -244,6 +250,7 @@ export class DexItems {
 		if (this.allCache) return this.allCache;
 		const items = [];
 		for (const id in this.dex.data.Items) {
+			if (this.enigmaPresets && isEnigmaPresetId(id)) continue;
 			items.push(this.getByID(id as ID));
 		}
 		this.allCache = Object.freeze(items);

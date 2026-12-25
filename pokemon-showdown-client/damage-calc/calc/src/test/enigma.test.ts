@@ -1,4 +1,5 @@
 import {calculate, Pokemon, Move, Generations, parseEnigmaItem, ITEMS} from '../index';
+import {getNaturalGift} from '../items';
 import type {GenerationNum} from '../data/interface';
 
 const damageOf = (
@@ -76,9 +77,18 @@ describe('Enigma items', () => {
       }
     }
     expect(parseEnigmaItem(Generations.get(2), 'Drash Berry')).toBeUndefined();
-    for (const num of [2, 4, 9] as GenerationNum[]) {
-      expect(ITEMS[num]).not.toContain('Drash Berry');
+    expect(ITEMS[2]).not.toContain('Drash Berry');
+    for (const num of [4, 9] as GenerationNum[]) {
+      const main = Generations.get(num);
+      expect(ITEMS[num]).toContain('Drash Berry');
+      expect(ITEMS[num]).not.toContain('Strib Berry');
+      expect(parseEnigmaItem(main, 'Drash Berry')).toBeUndefined();
+      expect(parseEnigmaItem(main, 'Enigma Drash Berry')).toBeUndefined();
+      expect(new Pokemon(main, 'Charizard', {item: 'Drash Berry' as any}).item).toBe('Drash Berry');
+      expect(getNaturalGift(main, 'Drash Berry')).toEqual({t: 'Bug', p: 100});
     }
+    const cove = new Pokemon(Generations.get(10), 'Charizard', {item: 'Drash Berry' as any});
+    expect(getNaturalGift(Generations.get(10), cove.item!)).toEqual({t: 'Electric', p: 80});
     expect(Generations.get(4).items.get('chilanberry' as any)!.name).toBe('Chilan Berry');
     const knocked = (item: string | undefined) => {
       const gen = Generations.get(10);

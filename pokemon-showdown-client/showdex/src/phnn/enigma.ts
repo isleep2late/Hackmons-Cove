@@ -11,6 +11,7 @@ interface EnigmaDexItem {
   name?: string;
   enigmaBase?: string;
   enigmaParam?: number;
+  enigmaPreset?: boolean;
 }
 
 interface EnigmaDex {
@@ -19,9 +20,24 @@ interface EnigmaDex {
   };
 }
 
+const allowsEnigmaItems = (
+  format: string | number,
+): boolean => {
+  const enigma = (typeof Dex === 'undefined' ? null : Dex as unknown as {
+    enigma?: { rules?: (formatid: string) => { enabled: boolean; }; };
+  })?.enigma;
+
+  if (typeof format !== 'string' || !format || typeof enigma?.rules !== 'function') {
+    return true;
+  }
+
+  return enigma.rules(format).enabled;
+};
+
 export const getPhnnEnigmaItem = (
   dex: EnigmaDex,
   name: string,
+  format?: string | number,
 ): PhnnEnigmaItem => {
   if (!name || typeof dex?.items?.get !== 'function') {
     return null;
@@ -30,6 +46,10 @@ export const getPhnnEnigmaItem = (
   const dexItem = dex.items.get(name) as EnigmaDexItem;
 
   if (!dexItem?.exists || typeof dexItem.enigmaBase !== 'string') {
+    return null;
+  }
+
+  if (dexItem.enigmaPreset && dexItem.enigmaBase && !allowsEnigmaItems(format)) {
     return null;
   }
 
@@ -49,4 +69,5 @@ export const getPhnnEnigmaItem = (
 export const getPhnnBaseItem = <T extends string>(
   dex: EnigmaDex,
   name: T,
-): T => (getPhnnEnigmaItem(dex, name)?.item as string as T) || name;
+  format?: string | number,
+): T => (getPhnnEnigmaItem(dex, name, format)?.item as string as T) || name;

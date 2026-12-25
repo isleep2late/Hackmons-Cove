@@ -304,6 +304,11 @@ function getTextEntry(effect: TranslatableEffect, modid: string, gen: number, la
 		if (englishMod && typeof englishMod === 'object') assignTextFields(entry, englishMod);
 		if (localizedMod && typeof localizedMod === 'object') assignTextFields(entry, localizedMod);
 	}
+	const preset = effect as { enigmaPreset?: boolean, desc?: string, shortDesc?: string };
+	if (preset.enigmaPreset) {
+		entry.desc = preset.desc!;
+		entry.shortDesc = preset.shortDesc!;
+	}
 	// FORK CONTENT HAS NO data/text ENTRY, SO FALL BACK TO THE INLINE DESCRIPTION.
 	//
 	// The server's DexText.get() has exactly this fallback (pokemon-showdown/sim/dex-text.ts) and
@@ -629,6 +634,7 @@ export const Enigma = new class {
 	};
 	readonly suffix = 'Cannot be Tricked or stolen; Knock Off removes it.';
 	cache: { [modid: string]: { [id: string]: Item | null } } = {};
+	mainItems: { [id: string]: Item } = {};
 
 	realId(id: string): string {
 		if (!id || !window.BattleItems) return '';
@@ -862,6 +868,12 @@ export const Enigma = new class {
 	isLongName(text: string | null | undefined, width: number, px: number): boolean {
 		return !!text && this.isCandidate(toID(text)) && this.textWidth(text, px) > width;
 	}
+	forFormat(item: Item, formatid: string | null | undefined): Item {
+		if (!item?.enigmaPreset || this.rules(formatid).enabled) return item;
+		const data = window.BattleItems?.hasOwnProperty(item.id) ? window.BattleItems[item.id] : null;
+		if (!data) return item;
+		return (this.mainItems[item.id] ||= new Item(item.id, item.name, data));
+	}
 	presetRows(query: string, formatid: string | null | undefined): [string, string][] {
 		if (!this.rules(formatid).enabled) return [];
 		const rows: [string, string][] = [];
@@ -1043,6 +1055,7 @@ export const Dex = new class implements ModdedDex {
 		},
 	};
 
+	/** Remove username suffixes, for tab completion. */
 	getShortName(name: string) {
 		let shortName = name.replace(/[^A-Za-z0-9]+$/, '');
 		if (shortName.includes('(')) {

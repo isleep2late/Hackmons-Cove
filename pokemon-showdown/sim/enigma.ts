@@ -13,6 +13,9 @@ export interface EnigmaParse {
 
 export const ENIGMA_FORMATS = [
 	'gen3bhaaa', 'gen9nonerfsstandard', 'gen9nonerfsextended', 'gen9nonerfscustomdisguises',
+	'gen9customdisguises', 'gen9championscustomdisguises', 'gen8customdisguises', 'gen8bdspcustomdisguises',
+	'gen7customdisguises', 'gen7letsgocustomdisguises', 'gen6customdisguises', 'gen5customdisguises',
+	'gen4customdisguises', 'gen3customdisguises',
 ];
 
 export const ENIGMA_REMOVERS: { gen3: string[], later: string[] } = {

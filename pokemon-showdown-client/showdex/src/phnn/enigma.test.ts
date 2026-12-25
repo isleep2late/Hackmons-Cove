@@ -1,4 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { getPhnnBaseItem, getPhnnEnigmaItem } from './enigma';
 
 const items: Record<string, Record<string, unknown>> = {
@@ -21,6 +27,10 @@ const dex = {
 };
 
 describe('getPhnnEnigmaItem', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('resolves an Enigma copy to its base item', () => {
     expect(getPhnnEnigmaItem(dex, 'Enigma Leftovers')).toEqual({
       item: 'Leftovers', enigmaItem: 'Enigma Leftovers', enigmaParam: null,
@@ -38,6 +48,16 @@ describe('getPhnnEnigmaItem', () => {
       item: 'Enigma Berry', enigmaItem: 'Strib Berry', enigmaParam: null,
     });
     expect(getPhnnBaseItem(dex, 'Strib Berry')).toBe('Enigma Berry');
+  });
+
+  it('uses the main Showdown berry outside the Enigma formats', () => {
+    vi.stubGlobal('Dex', { enigma: { rules: (id: string) => ({ enabled: id.endsWith('customdisguises') }) } });
+
+    expect(getPhnnEnigmaItem(dex, 'Drash Berry', 'gen9customgame')).toBeNull();
+    expect(getPhnnBaseItem(dex, 'Drash Berry', 'gen9customgame')).toBe('Drash Berry');
+    expect(getPhnnBaseItem(dex, 'Drash Berry', 'gen9customdisguises')).toBe('Pecha Berry');
+    expect(getPhnnBaseItem(dex, 'Strib Berry', 'gen9customgame')).toBe('Enigma Berry');
+    expect(getPhnnBaseItem(dex, 'Enigma Leftovers', 'gen9customgame')).toBe('Leftovers');
   });
 
   it('leaves ordinary items alone', () => {

@@ -1,6 +1,12 @@
 const SW_EVIOLITE: string[] = ['ballerine', 'ditto', 'farfetchd', 'farfetchdsw', 'golppy', 'hanamogura', 'happa', 'minicorn', 'pachimee', 'paon', 'para', 'pinsir', 'pinsirmega', 'pinsirsw', 'puku', 'shuckle', 'slowbro', 'slowbromega', 'slowbrosw', 'tangel', 'trifox', 'twinz'];
 
 export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
+	drashberry: null,
+	eggantberry: null,
+	ginemaberry: null,
+	pumkinberry: null,
+	tougaberry: null,
+	yagoberry: null,
 
 	souldew: {
 		inherit: true,

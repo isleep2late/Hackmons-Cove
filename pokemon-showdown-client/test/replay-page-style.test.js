@@ -4,14 +4,17 @@ const path = require('path');
 const { describe, it } = require('node:test');
 
 const repoRoot = path.resolve(__dirname, '..');
-const indexPhp = fs.readFileSync(path.join(repoRoot, 'replay.pokemonshowdown.com/index.php'), 'utf8');
+const indexPage = fs.readFileSync(path.join(repoRoot, 'replay.pokemonshowdown.com/index.astro'), 'utf8');
 const server = fs.readFileSync(path.join(repoRoot, 'deploy/phnn-client-server.js'), 'utf8');
 const viewer = fs.readFileSync(path.join(repoRoot, 'replay.pokemonshowdown.com/src/replays-battle.tsx'), 'utf8');
 
+function unindent(css) {
+	return css.split('\n').map(line => line.trim()).filter(Boolean).join('\n');
+}
 function styleBlock(html) {
-	const m = /^<style>\n([\s\S]*?)^<\/style>/m.exec(html);
-	assert.ok(m, 'index.php has a top-level <style> block');
-	return m[1];
+	const m = /<style is:inline>\n([\s\S]*?)<\/style>/.exec(html);
+	assert.ok(m, 'index.astro has an inline <style> block');
+	return unindent(m[1]);
 }
 function serverLiteral(source) {
 	const m = /^const UPSTREAM_REPLAY_STYLE = `([\s\S]*?)`;$/m.exec(source);
@@ -20,11 +23,11 @@ function serverLiteral(source) {
 }
 
 describe('replay page shell', () => {
-	it('inlines index.php\'s <style> block verbatim', () => {
-		const expected = styleBlock(indexPhp);
-		const actual = serverLiteral(server);
-		assert.ok(expected.includes('@media (max-width:820px)'), 'index.php still carries the narrow-screen rule');
-		assert.equal(actual, expected, 'UPSTREAM_REPLAY_STYLE has drifted from index.php: re-copy the block');
+	it('inlines index.astro\'s <style> block verbatim', () => {
+		const expected = styleBlock(indexPage);
+		const actual = unindent(serverLiteral(server));
+		assert.ok(expected.includes('@media (max-width:820px)'), 'index.astro still carries the narrow-screen rule');
+		assert.equal(actual, expected, 'UPSTREAM_REPLAY_STYLE has drifted from index.astro: re-copy the block');
 	});
 
 	it('does not link the old embed stylesheet', () => {
