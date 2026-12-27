@@ -1443,9 +1443,7 @@ export class User extends Chat.MessageContext {
 
 		if (message.startsWith('/cmd userdetails') || message.startsWith('>> ') || noThrottle) {
 			// certain commands are exempt from the queue
-			Monitor.activeIp = connection.ip;
-			Chat.parse(message, room, this, connection);
-			Monitor.activeIp = null;
+			Chat.parseUserInput(message, room, this, connection);
 			if (noThrottle) return;
 			return false; // but end the loop here
 		}
@@ -1469,9 +1467,7 @@ export class User extends Chat.MessageContext {
 			this.startChatQueue(throttleDelay - (now - this.lastChatMessage));
 		} else {
 			this.lastChatMessage = now;
-			Monitor.activeIp = connection.ip;
-			Chat.parse(message, room, this, connection);
-			Monitor.activeIp = null;
+			Chat.parseUserInput(message, room, this, connection);
 		}
 	}
 	startChatQueue(delay: number | null = null) {
@@ -1512,9 +1508,7 @@ export class User extends Chat.MessageContext {
 
 		const room = Rooms.get(roomid);
 		if (room || !roomid) {
-			Monitor.activeIp = connection.ip;
-			Chat.parse(message, room, this, connection);
-			Monitor.activeIp = null;
+			Chat.parseUserInput(message, room, this, connection);
 		} else {
 			// room no longer exists; do nothing
 		}
